@@ -1,0 +1,69 @@
+import type { ClusterId } from "./network";
+
+/** Where a piece of data came from. Development data is never real. */
+export type DataSource = "chain" | "development";
+
+export type WithdrawalStatus =
+  | "pending"
+  | "executable"
+  | "cancelled"
+  | "executed";
+
+export interface Vault {
+  address: string;
+  owner: string;
+  guardian: string;
+  balanceLamports: bigint;
+  delaySeconds: number;
+  createdAt: number;
+  source: DataSource;
+}
+
+export interface PendingWithdrawal {
+  id: string;
+  vault: string;
+  amountLamports: bigint;
+  destination: string;
+  requestedAt: number;
+  unlocksAt: number;
+  status: WithdrawalStatus;
+  source: DataSource;
+}
+
+export type ActivityKind =
+  | "deposit"
+  | "withdrawal_requested"
+  | "withdrawal_cancelled"
+  | "withdrawal_executed"
+  | "guardian_set";
+
+export interface ActivityItem {
+  id: string;
+  kind: ActivityKind;
+  vault: string;
+  amountLamports?: bigint;
+  actor: string;
+  timestamp: number;
+  signature?: string;
+  source: DataSource;
+}
+
+export type VaultRole = "owner" | "guardian" | "none";
+
+export interface RequestContext {
+  cluster: ClusterId;
+  wallet: string | null;
+}
+
+/** Outcome of an action. Development results carry no signature because nothing was sent. */
+export type ActionResult =
+  | { source: "chain"; signature: string }
+  | { source: "development"; note: string };
+
+export type TransactionPhase =
+  | "idle"
+  | "preparing"
+  | "awaiting-signature"
+  | "submitted"
+  | "confirmed"
+  | "failed";

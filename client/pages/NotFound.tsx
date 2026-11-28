@@ -1,27 +1,24 @@
-import { useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { LogoMark } from "@/components/handbrake/Logo";
 
-const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error(
-      "404 Error: User attempted to access non-existent route:",
-      location.pathname,
-    );
-  }, [location.pathname]);
-
+export default function NotFound() {
+  const { pathname } = useLocation();
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">404</h1>
-        <p className="text-xl text-gray-600 mb-4">Oops! Page not found</p>
-        <a href="/" className="text-blue-500 hover:text-blue-700 underline">
-          Return to Home
-        </a>
-      </div>
+    <div className="grid-lines flex min-h-screen flex-col items-center justify-center px-6 text-center">
+      <LogoMark className="h-10 w-12" />
+      <p className="mt-8 font-mono text-[13px] text-hold">404 · {pathname}</p>
+      <h1 className="mt-3 text-4xl font-semibold text-bone">Nothing parked here.</h1>
+      <p className="mt-3 max-w-sm text-muted-foreground">
+        This route does not exist. Head back to safer ground.
+      </p>
+      <Button asChild variant="outline" className="mt-8">
+        <Link to="/">
+          <ArrowLeft />
+          Back to home
+        </Link>
+      </Button>
     </div>
   );
-};
-
-export default NotFound;
+}

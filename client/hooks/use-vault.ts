@@ -1,0 +1,91 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { useHandbrake } from "@/lib/handbrake-context";
+import { notify } from "@/lib/notify";
+import {
+  getSolBalance,
+  type ActionResult,
+  type TransactionPhase,
+  type Vault,
+  type VaultRole,
+} from "@/lib/solana";
+import { useWallet } from "@/lib/wallet/WalletProvider";
+
+export function useWalletBalance() {
+  const { address } = useWallet();
+  const { cluster } = useHandbrake();
+  return useQuery({
+    queryKey: ["wallet-balance", cluster, address],
+    queryFn: () => getSolBalance(cluster, address!),
+    enabled: !!address,
+    refetchInterval: 30_000,
+  });
+}
+
+export function useOwnerVault() {
+  const { adapter, ctx } = useHandbrake();
+  return useQuery({
+    queryKey: ["vault", adapter.kind, ctx.cluster, ctx.wallet],
+    queryFn: () => adapter.getVaultForOwner(ctx),
+    enabled: adapter.available && (!!ctx.wallet || adapter.kind === "development"),
+    retry: false,
+  });
+}
+
+export function usePendingWithdrawals(vault: string | undefined) {
+  const { adapter, ctx } = useHandbrake();
+  return useQuery({
+    queryKey: ["withdrawals", adapter.kind, ctx.cluster, vault],
+    queryFn: () => adapter.getPendingWithdrawals(ctx, vault!),
+    enabled: adapter.available && !!vault,
+    retry: false,
+  });
+}
+
+export function useActivity(vault: string | undefined) {
+  const { adapter, ctx } = useHandbrake();
+  return useQuery({
+    queryKey: ["activity", adapter.kind, ctx.cluster, vault],
+    queryFn: () => adapter.getActivity(ctx, vault!),
+    enabled: adapter.available && !!vault,
+    retry: false,
+  });
+}
+
+export function useVaultRole(vault: Vault | null | undefined): VaultRole {
+  const { address } = useWallet();
+  const { devMode, devRole } = useHandbrake();
+  if (!vault) return "none";
+  if (devMode) return devRole;
+  if (address === vault.owner) return "owner";
+  if (address === vault.guardian) return "guardian";
+  return "none";
+}
+
+/** Wraps an adapter action with transaction phases, cache refresh and notifications. */
+export function useVaultAction<P>(
+  label: string,
+  run: (params: P) => Promise<ActionResult>,
+) {
+  const qc = useQueryClient();
+  const [phase, setPhase] = useState<TransactionPhase>("idle");
+  const mutation = useMutation({
+    mutationFn: async (params: P) => {
+      setPhase("preparing");
+      const result = await run(params);
+      setPhase("confirmed");
+      return result;
+    },
+    onSuccess: (result) => {
+      qc.invalidateQueries({ queryKey: ["vault"] });
+      qc.invalidateQueries({ queryKey: ["withdrawals"] });
+      qc.invalidateQueries({ queryKey: ["activity"] });
+      notify.result(label, result);
+    },
+    onError: (err: Error) => {
+      setPhase("failed");
+      notify.error(`${label} failed`, err.message);
+    },
+  });
+  return { ...mutation, phase, reset: () => setPhase("idle") };
+}
