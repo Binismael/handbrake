@@ -25,10 +25,12 @@ export function VaultLabelDialog({
   open,
   onOpenChange,
   editing,
+  initialAddress,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   editing: VaultLabel | null;
+  initialAddress?: string;
 }) {
   const { cluster: currentCluster } = useHandbrake();
   const save = useSaveVaultLabel();
@@ -38,10 +40,10 @@ export function VaultLabelDialog({
 
   useEffect(() => {
     if (!open) return;
-    setAddress(editing?.vault_address ?? "");
+    setAddress(editing?.vault_address ?? initialAddress ?? "");
     setLabel(editing?.label ?? "");
     setNote(editing?.note ?? "");
-  }, [open, editing]);
+  }, [open, editing, initialAddress]);
 
   const cluster = (editing?.cluster ?? currentCluster) as ClusterId;
   const addressValid = isAddress(address.trim());
@@ -88,7 +90,7 @@ export function VaultLabelDialog({
               id="vault-address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              disabled={!!editing}
+              disabled={!!editing || !!initialAddress}
               placeholder="Base58 address"
               spellCheck={false}
               autoComplete="off"

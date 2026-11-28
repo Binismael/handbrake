@@ -18,6 +18,8 @@ import { PendingWithdrawalCard } from "@/components/handbrake/PendingWithdrawalC
 import { ActivityList } from "@/components/handbrake/ActivityList";
 import { EmptyState } from "@/components/handbrake/EmptyState";
 import { WalletButton } from "@/components/handbrake/WalletButton";
+import { RolePreviewToggle } from "@/components/handbrake/RolePreviewToggle";
+import { NoVaultState } from "@/components/handbrake/VaultGate";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { useWallet } from "@/lib/wallet/WalletProvider";
 import { useNow } from "@/hooks/use-now";
@@ -75,7 +77,7 @@ function PageHeading({ actions }: { actions?: React.ReactNode }) {
 }
 
 function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
-  const { adapter, devMode, devRole, setDevRole } = useHandbrake();
+  const { adapter } = useHandbrake();
   const now = useNow();
   const vaultQuery = useOwnerVault();
   const vault = vaultQuery.data;
@@ -113,6 +115,8 @@ function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
           </div>
         }
       />
+
+      {adapterAvailable && vaultQuery.isSuccess && !vault && <NoVaultState />}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel className="lg:col-span-2" bodyClassName="flex flex-col gap-6 p-6">
@@ -153,33 +157,7 @@ function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
                 </span>
               )}
             </div>
-            {devMode && (
-              <div
-                role="radiogroup"
-                aria-label="Preview as"
-                className="flex items-center gap-1 rounded-lg border border-solana/30 bg-solana/[0.06] p-1"
-              >
-                <span className="px-2 font-mono text-[10.5px] uppercase tracking-label text-solana">
-                  View as
-                </span>
-                {(["owner", "guardian"] as const).map((r) => (
-                  <button
-                    key={r}
-                    role="radio"
-                    aria-checked={devRole === r}
-                    onClick={() => setDevRole(r)}
-                    className={cn(
-                      "h-7 rounded-md px-2.5 text-[12.5px] capitalize transition-colors",
-                      devRole === r
-                        ? "bg-bone text-obsidian"
-                        : "text-muted-foreground hover:text-bone",
-                    )}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            )}
+            <RolePreviewToggle />
           </div>
 
           {withdrawalsQuery.isLoading ? (

@@ -35,6 +35,9 @@ export const onchainAdapter: HandbrakeAdapter = {
   async getActivity() {
     return fail("getActivity");
   },
+  async createVault() {
+    return fail("createVault");
+  },
   async deposit() {
     return fail("deposit");
   },

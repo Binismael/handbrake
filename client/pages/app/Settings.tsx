@@ -6,9 +6,12 @@ import { Panel } from "@/components/handbrake/Panel";
 import { EmptyState } from "@/components/handbrake/EmptyState";
 import { useSession } from "@/lib/supabase/SessionProvider";
 import { Lock, ShieldAlert } from "lucide-react";
+import { VaultConfigPanel } from "@/components/vault/VaultConfigPanel";
+import { useOwnerVault } from "@/hooks/use-vault";
 
 export default function Settings() {
   const { status } = useSession();
+  const vault = useOwnerVault().data;
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -39,14 +42,18 @@ export default function Settings() {
         </div>
         <div className="flex flex-col gap-6">
           <DataPolicyCard />
-          <Panel title="Vault configuration">
-            <EmptyState
-              className="py-6"
-              icon={ShieldAlert}
-              title="Requires the HandBrake program"
-              description="Guardian replacement and withdrawal delay are on-chain settings. They will appear here once the program is deployed."
-            />
-          </Panel>
+          {vault ? (
+            <VaultConfigPanel vault={vault} />
+          ) : (
+            <Panel title="Vault configuration">
+              <EmptyState
+                className="py-6"
+                icon={ShieldAlert}
+                title="No vault to configure"
+                description="Guardian and withdrawal delay are on-chain settings. They appear here once a vault exists."
+              />
+            </Panel>
+          )}
         </div>
       </div>
     </div>

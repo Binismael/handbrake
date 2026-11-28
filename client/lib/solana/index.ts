@@ -6,7 +6,14 @@ export * from "./program";
 export * from "./rpc";
 export * from "./types";
 export { onchainAdapter } from "./onchain-adapter";
-export { devAdapter, resetDevAdapter, DEV_GUARDIAN, DEV_OWNER } from "./dev-adapter";
+export {
+  devAdapter,
+  resetDevAdapter,
+  getDevScenario,
+  DEV_GUARDIAN,
+  DEV_OWNER,
+  type DevScenario,
+} from "./dev-adapter";
 
 import type { PendingWithdrawal, WithdrawalStatus } from "./types";
 
@@ -17,4 +24,9 @@ export function effectiveStatus(
 ): WithdrawalStatus {
   if (w.status === "pending" && now >= w.unlocksAt) return "executable";
   return w.status;
+}
+
+export function isLive(w: PendingWithdrawal, now: number) {
+  const s = effectiveStatus(w, now);
+  return s === "pending" || s === "executable";
 }

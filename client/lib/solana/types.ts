@@ -31,6 +31,7 @@ export interface PendingWithdrawal {
 }
 
 export type ActivityKind =
+  | "vault_created"
   | "deposit"
   | "withdrawal_requested"
   | "withdrawal_cancelled"

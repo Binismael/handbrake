@@ -8,6 +8,11 @@ import type {
 
 export type AdapterKind = "onchain" | "development";
 
+export interface CreateVaultParams {
+  guardian: string;
+  delaySeconds: number;
+}
+
 export interface DepositParams {
   vault: string;
   amountLamports: bigint;
@@ -41,6 +46,10 @@ export interface HandbrakeAdapter {
   ): Promise<PendingWithdrawal[]>;
   getActivity(ctx: RequestContext, vault: string): Promise<ActivityItem[]>;
 
+  createVault(
+    ctx: RequestContext,
+    params: CreateVaultParams,
+  ): Promise<ActionResult>;
   deposit(ctx: RequestContext, params: DepositParams): Promise<ActionResult>;
   requestWithdrawal(
     ctx: RequestContext,

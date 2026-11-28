@@ -4,6 +4,7 @@ import { useHandbrake } from "@/lib/handbrake-context";
 import { notify } from "@/lib/notify";
 import {
   getSolBalance,
+  isLive,
   type ActionResult,
   type TransactionPhase,
   type Vault,
@@ -30,6 +31,42 @@ export function useOwnerVault() {
     enabled: adapter.available && (!!ctx.wallet || adapter.kind === "development"),
     retry: false,
   });
+}
+
+export function useGuardianVaults() {
+  const { adapter, ctx } = useHandbrake();
+  return useQuery({
+    queryKey: ["vault", "guardian", adapter.kind, ctx.cluster, ctx.wallet],
+    queryFn: () => adapter.getVaultsForGuardian(ctx),
+    enabled: adapter.available && (!!ctx.wallet || adapter.kind === "development"),
+    retry: false,
+  });
+}
+
+/** Owner vault plus derived balances. Display only; the program enforces limits. */
+export function useVaultOverview(now: number = Date.now()) {
+  const vaultQuery = useOwnerVault();
+  const vault = vaultQuery.data ?? null;
+  const withdrawalsQuery = usePendingWithdrawals(vault?.address);
+  const withdrawals = withdrawalsQuery.data ?? [];
+  const live = withdrawals.filter((w) => isLive(w, now));
+  const lockedLamports = withdrawals
+    .filter((w) => w.status === "pending")
+    .reduce((sum, w) => sum + w.amountLamports, 0n);
+  const availableLamports = vault
+    ? vault.balanceLamports > lockedLamports
+      ? vault.balanceLamports - lockedLamports
+      : 0n
+    : 0n;
+  return {
+    vault,
+    vaultQuery,
+    withdrawals,
+    withdrawalsQuery,
+    live,
+    lockedLamports,
+    availableLamports,
+  };
 }
 
 export function usePendingWithdrawals(vault: string | undefined) {

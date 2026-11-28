@@ -11,6 +11,7 @@ import { NetworkSelect } from "./NetworkSelect";
 import { DevModeToggle } from "./DevModeToggle";
 import { MonoLabel } from "./Label";
 import { ProfileSync } from "./ProfileSync";
+import { DevScenarioControls } from "./DevScenarioControls";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -127,11 +128,14 @@ export function AppShell() {
         </header>
 
         {devMode && (
-          <div className="flex items-center gap-2 border-b border-solana/25 bg-solana/[0.07] px-4 py-2 sm:px-6 lg:px-8">
-            <FlaskConical className="size-3.5 shrink-0 text-solana" />
-            <p className="font-mono text-[11.5px] text-solana">
-              Development data. Balances and withdrawals on screen are fixtures, not Solana state.
-            </p>
+          <div className="flex flex-col gap-2 border-b border-solana/25 bg-solana/[0.07] px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+            <div className="flex items-center gap-2">
+              <FlaskConical className="size-3.5 shrink-0 text-solana" />
+              <p className="font-mono text-[11.5px] text-solana">
+                Development data. Balances and withdrawals on screen are fixtures, not Solana state.
+              </p>
+            </div>
+            <DevScenarioControls />
           </div>
         )}
 

@@ -1,5 +1,5 @@
 import type { HandbrakeAdapter } from "./adapter";
-import { solToLamports } from "./format";
+import { MAX_DELAY_SECONDS, MIN_DELAY_SECONDS, solToLamports } from "./format";
 import type {
   ActivityItem,
   PendingWithdrawal,
@@ -10,6 +10,7 @@ import type {
 /**
  * DEVELOPMENT ADAPTER — in-memory fixtures for building the interface.
  * Nothing here touches the network. Every record is tagged source: "development".
+ * Rules mirror what the real program must enforce so UI states can be exercised.
  */
 
 export const DEV_OWNER = "DEVowner1111111111111111111111111111111111";
@@ -17,17 +18,22 @@ export const DEV_GUARDIAN = "DEVguard1an111111111111111111111111111111";
 const DEV_VAULT = "DEVvau1t11111111111111111111111111111111111";
 const DEV_DELAY_SECONDS = 24 * 60 * 60;
 
+export type DevScenario = "seeded" | "empty";
+
 interface DevState {
-  vault: Vault;
+  vault: Vault | null;
   withdrawals: PendingWithdrawal[];
   activity: ActivityItem[];
 }
 
+let scenario: DevScenario = "seeded";
 let state: DevState | null = null;
 let counter = 0;
 const nextId = (prefix: string) => `${prefix}-dev-${++counter}`;
 
 function seed(owner: string): DevState {
+  if (scenario === "empty") return { vault: null, withdrawals: [], activity: [] };
+
   const now = Date.now();
   const min = 60_000;
   const hour = 60 * min;
@@ -61,52 +67,48 @@ function seed(owner: string): DevState {
       status: "pending",
       source: "development",
     },
-  ];
-  const activity: ActivityItem[] = [
     {
-      id: nextId("act"),
-      kind: "withdrawal_requested",
-      vault: DEV_VAULT,
-      amountLamports: solToLamports(12),
-      actor: owner,
-      timestamp: now - 5 * hour,
-      source: "development",
-    },
-    {
-      id: nextId("act"),
-      kind: "withdrawal_cancelled",
+      id: nextId("wd"),
       vault: DEV_VAULT,
       amountLamports: solToLamports(31),
-      actor: DEV_GUARDIAN,
-      timestamp: now - 2 * 24 * hour,
-      source: "development",
-    },
-    {
-      id: nextId("act"),
-      kind: "deposit",
-      vault: DEV_VAULT,
-      amountLamports: solToLamports(48.25),
-      actor: owner,
-      timestamp: now - 8 * 24 * hour,
-      source: "development",
-    },
-    {
-      id: nextId("act"),
-      kind: "guardian_set",
-      vault: DEV_VAULT,
-      actor: owner,
-      timestamp: now - 9 * 24 * hour,
+      destination: "5tHqDEVattacker333333333333333333333pX7v",
+      requestedAt: now - 2 * 24 * hour - 2 * hour,
+      unlocksAt: now - 24 * hour - 2 * hour,
+      status: "cancelled",
       source: "development",
     },
   ];
+  const activity: ActivityItem[] = [
+    { kind: "withdrawal_requested", amountLamports: solToLamports(12), actor: owner, timestamp: now - 5 * hour },
+    { kind: "withdrawal_cancelled", amountLamports: solToLamports(31), actor: DEV_GUARDIAN, timestamp: now - 2 * 24 * hour },
+    { kind: "withdrawal_requested", amountLamports: solToLamports(31), actor: owner, timestamp: now - 2 * 24 * hour - 2 * hour },
+    { kind: "deposit", amountLamports: solToLamports(48.25), actor: owner, timestamp: now - 8 * 24 * hour },
+    { kind: "vault_created", actor: owner, timestamp: now - 9 * 24 * hour },
+  ].map((a) => ({
+    ...(a as Omit<ActivityItem, "id" | "vault" | "source">),
+    id: nextId("act"),
+    vault: DEV_VAULT,
+    source: "development" as const,
+  }));
   return { vault, withdrawals, activity };
 }
 
 function getState(ctx: RequestContext): DevState {
   const owner = ctx.wallet ?? DEV_OWNER;
   if (!state) state = seed(owner);
-  if (state.vault.owner !== owner && ctx.wallet) state.vault.owner = owner;
+  if (state.vault && ctx.wallet && state.vault.owner !== owner) state.vault.owner = owner;
   return state;
+}
+
+function requireVault(s: DevState): Vault {
+  if (!s.vault) throw new Error("No vault exists yet.");
+  return s.vault;
+}
+
+function lockedLamports(s: DevState) {
+  return s.withdrawals
+    .filter((w) => w.status === "pending")
+    .reduce((sum, w) => sum + w.amountLamports, 0n);
 }
 
 const latency = () => new Promise((r) => setTimeout(r, 350));
@@ -115,7 +117,7 @@ function log(s: DevState, item: Omit<ActivityItem, "id" | "source" | "vault">) {
   s.activity.unshift({
     ...item,
     id: nextId("act"),
-    vault: s.vault.address,
+    vault: requireVault(s).address,
     source: "development",
   });
 }
@@ -128,11 +130,13 @@ export const devAdapter: HandbrakeAdapter = {
 
   async getVaultForOwner(ctx) {
     await latency();
-    return { ...getState(ctx).vault };
+    const { vault } = getState(ctx);
+    return vault ? { ...vault } : null;
   },
   async getVaultsForGuardian(ctx) {
     await latency();
-    return [{ ...getState(ctx).vault }];
+    const { vault } = getState(ctx);
+    return vault ? [{ ...vault }] : [];
   },
   async getPendingWithdrawals(ctx) {
     await latency();
@@ -143,10 +147,33 @@ export const devAdapter: HandbrakeAdapter = {
     return getState(ctx).activity.map((a) => ({ ...a }));
   },
 
+  async createVault(ctx, { guardian, delaySeconds }) {
+    await latency();
+    const s = getState(ctx);
+    const owner = ctx.wallet ?? DEV_OWNER;
+    if (s.vault) throw new Error("This wallet already owns a vault.");
+    if (guardian === owner) throw new Error("Guardian must be a different wallet from the owner.");
+    if (delaySeconds < MIN_DELAY_SECONDS || delaySeconds > MAX_DELAY_SECONDS)
+      throw new Error("Delay must be between 1 hour and 30 days.");
+    s.vault = {
+      address: DEV_VAULT,
+      owner,
+      guardian,
+      balanceLamports: 0n,
+      delaySeconds,
+      createdAt: Date.now(),
+      source: "development",
+    };
+    log(s, { kind: "vault_created", actor: owner, timestamp: Date.now() });
+    return devResult("Development vault created locally. Nothing was written to Solana.");
+  },
+
   async deposit(ctx, { amountLamports }) {
     await latency();
     const s = getState(ctx);
-    s.vault.balanceLamports += amountLamports;
+    const vault = requireVault(s);
+    if (amountLamports <= 0n) throw new Error("Amount must be greater than zero.");
+    vault.balanceLamports += amountLamports;
     log(s, {
       kind: "deposit",
       amountLamports,
@@ -159,14 +186,18 @@ export const devAdapter: HandbrakeAdapter = {
   async requestWithdrawal(ctx, { amountLamports, destination }) {
     await latency();
     const s = getState(ctx);
+    const vault = requireVault(s);
+    if (amountLamports <= 0n) throw new Error("Amount must be greater than zero.");
+    if (amountLamports > vault.balanceLamports - lockedLamports(s))
+      throw new Error("Amount exceeds the vault's available balance.");
     const now = Date.now();
     s.withdrawals.unshift({
       id: nextId("wd"),
-      vault: s.vault.address,
+      vault: vault.address,
       amountLamports,
       destination,
       requestedAt: now,
-      unlocksAt: now + s.vault.delaySeconds * 1000,
+      unlocksAt: now + vault.delaySeconds * 1000,
       status: "pending",
       source: "development",
     });
@@ -183,12 +214,13 @@ export const devAdapter: HandbrakeAdapter = {
     await latency();
     const s = getState(ctx);
     const w = s.withdrawals.find((x) => x.id === withdrawalId);
-    if (!w || w.status !== "pending") throw new Error("Withdrawal is not pending");
+    if (!w || w.status !== "pending") throw new Error("Withdrawal is not pending.");
+    if (Date.now() >= w.unlocksAt) throw new Error("The cancellation window has closed.");
     w.status = "cancelled";
     log(s, {
       kind: "withdrawal_cancelled",
       amountLamports: w.amountLamports,
-      actor: ctx.wallet ?? DEV_GUARDIAN,
+      actor: requireVault(s).guardian,
       timestamp: Date.now(),
     });
     return devResult("Development withdrawal cancelled locally.");
@@ -197,12 +229,13 @@ export const devAdapter: HandbrakeAdapter = {
   async executeWithdrawal(ctx, { withdrawalId }) {
     await latency();
     const s = getState(ctx);
+    const vault = requireVault(s);
     const w = s.withdrawals.find((x) => x.id === withdrawalId);
-    if (!w || w.status !== "pending") throw new Error("Withdrawal is not pending");
-    if (Date.now() < w.unlocksAt) throw new Error("Delay has not elapsed");
-    if (w.amountLamports > s.vault.balanceLamports)
-      throw new Error("Insufficient vault balance");
-    s.vault.balanceLamports -= w.amountLamports;
+    if (!w || w.status !== "pending") throw new Error("Withdrawal is not pending.");
+    if (Date.now() < w.unlocksAt) throw new Error("Delay has not elapsed.");
+    if (w.amountLamports > vault.balanceLamports)
+      throw new Error("Insufficient vault balance.");
+    vault.balanceLamports -= w.amountLamports;
     w.status = "executed";
     log(s, {
       kind: "withdrawal_executed",
@@ -214,6 +247,11 @@ export const devAdapter: HandbrakeAdapter = {
   },
 };
 
-export function resetDevAdapter() {
+export function resetDevAdapter(next: DevScenario = scenario) {
+  scenario = next;
   state = null;
+}
+
+export function getDevScenario() {
+  return scenario;
 }
