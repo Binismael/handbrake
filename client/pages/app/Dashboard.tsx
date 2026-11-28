@@ -32,6 +32,7 @@ import {
 } from "@/hooks/use-vault";
 import {
   CLUSTERS,
+  HANDBRAKE_CLUSTER,
   HANDBRAKE_PROGRAM_ID,
   effectiveStatus,
   formatSol,
@@ -309,10 +310,19 @@ function ProgramIntegrationPanel() {
       value: HANDBRAKE_PROGRAM_ID ? shortAddress(HANDBRAKE_PROGRAM_ID) : "Not deployed",
       tone: HANDBRAKE_PROGRAM_ID ? undefined : "warn",
     },
-    { label: "IDL", value: "Not available", tone: "warn" },
+    {
+      label: "Deployed on",
+      value: status === "deployed" ? CLUSTERS[HANDBRAKE_CLUSTER].label : "--",
+      tone: status === "deployed" ? "ok" : undefined,
+    },
     {
       label: "Data source",
-      value: adapter.kind === "development" ? "Development fixtures" : "On-chain (inactive)",
+      value:
+        adapter.kind === "development"
+          ? "Development fixtures"
+          : adapter.available
+            ? "On-chain"
+            : "On-chain (inactive)",
       tone: adapter.kind === "development" ? "dev" : undefined,
     },
   ];
@@ -321,7 +331,7 @@ function ProgramIntegrationPanel() {
       title="Program integration"
       action={
         <span className="font-mono text-[10.5px] uppercase tracking-label text-hold">
-          {status === "not-deployed" ? "Stage 1 of 8" : "Awaiting IDL"}
+          {status === "not-deployed" ? "Not deployed" : "Unaudited"}
         </span>
       }
     >

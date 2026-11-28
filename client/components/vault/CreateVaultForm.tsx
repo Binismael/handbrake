@@ -26,8 +26,8 @@ export function CreateVaultForm() {
   const [guardian, setGuardian] = useState("");
   const [delay, setDelay] = useState(24 * 3600);
   const [confirming, setConfirming] = useState(false);
-  const create = useVaultAction("Vault creation", () =>
-    adapter.createVault(ctx, { guardian: guardian.trim(), delaySeconds: delay }),
+  const create = useVaultAction("Vault creation", (c) =>
+    adapter.createVault(c, { guardian: guardian.trim(), delaySeconds: delay }),
   );
 
   const g = guardian.trim();

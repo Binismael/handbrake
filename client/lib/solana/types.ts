@@ -51,9 +51,21 @@ export interface ActivityItem {
 
 export type VaultRole = "owner" | "guardian" | "none";
 
+export type SignOutcome =
+  | { signature: string }
+  | { signedTransaction: Uint8Array };
+
+/** Signs a serialized transaction with the connected wallet. */
+export interface WalletTransactionSigner {
+  address: string;
+  sign(transaction: Uint8Array, chain: string): Promise<SignOutcome>;
+}
+
 export interface RequestContext {
   cluster: ClusterId;
   wallet: string | null;
+  signer?: WalletTransactionSigner | null;
+  onPhase?: (phase: TransactionPhase) => void;
 }
 
 /** Outcome of an action. Development results carry no signature because nothing was sent. */

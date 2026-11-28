@@ -34,11 +34,11 @@ export function PendingWithdrawalCard({
   const [confirmExecute, setConfirmExecute] = useState(false);
   const params = { vault: withdrawal.vault, withdrawalId: withdrawal.id };
 
-  const cancel = useVaultAction("Withdrawal cancel", () =>
-    adapter.cancelWithdrawal(ctx, params),
+  const cancel = useVaultAction("Withdrawal cancel", (c) =>
+    adapter.cancelWithdrawal(c, params),
   );
-  const execute = useVaultAction("Withdrawal execution", () =>
-    adapter.executeWithdrawal(ctx, params),
+  const execute = useVaultAction("Withdrawal execution", (c) =>
+    adapter.executeWithdrawal(c, params),
   );
   const active = cancel.phase !== "idle" ? cancel : execute;
   const live = status === "pending" || status === "executable";

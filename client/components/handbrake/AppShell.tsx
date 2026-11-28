@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { FlaskConical, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useHandbrake } from "@/lib/handbrake-context";
+import { CLUSTERS, HANDBRAKE_CLUSTER, HANDBRAKE_PROGRAM_ID } from "@/lib/solana";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { NAV_GROUPS, findNavItem } from "./nav";
@@ -56,9 +57,19 @@ function SidebarFooter() {
     <div className="flex flex-col gap-3">
       <DevModeToggle />
       <p className="px-1 font-mono text-[10.5px] leading-relaxed text-subtle">
-        Program status: not deployed.
-        <br />
-        No funds can be protected yet.
+        {HANDBRAKE_PROGRAM_ID ? (
+          <>
+            Program live on {CLUSTERS[HANDBRAKE_CLUSTER].label}.
+            <br />
+            Unaudited. Test SOL only.
+          </>
+        ) : (
+          <>
+            Program status: not deployed.
+            <br />
+            No funds can be protected yet.
+          </>
+        )}
       </p>
     </div>
   );

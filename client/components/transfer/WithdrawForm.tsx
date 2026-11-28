@@ -37,8 +37,8 @@ export function WithdrawForm({ overview }: { overview: VaultOverview }) {
   const amount = parseSolInput(value);
   const dest = destination.trim();
 
-  const request = useVaultAction("Withdrawal request", () =>
-    adapter.requestWithdrawal(ctx, {
+  const request = useVaultAction("Withdrawal request", (c) =>
+    adapter.requestWithdrawal(c, {
       vault: vault.address,
       amountLamports: amount!,
       destination: dest,
@@ -62,6 +62,7 @@ export function WithdrawForm({ overview }: { overview: VaultOverview }) {
         title="Withdrawal is on hold"
         description={`${formatSol(done.amount)} SOL unlocks ${formatUnlock(done.unlocksAt)}. Your guardian can cancel it until then.`}
         development={dev}
+        result={request.data}
         primary={{ to: "/app/pending", label: "Track in Pending" }}
         resetLabel="New request"
         onReset={() => {

@@ -17,6 +17,7 @@ import {
   type VaultRole,
 } from "@/lib/solana";
 import { useWallet } from "@/lib/wallet/WalletProvider";
+import { createTransactionSigner } from "@/lib/wallet/transaction-signer";
 
 interface HandbrakeContextValue {
   cluster: ClusterId;
@@ -40,7 +41,11 @@ function readCluster(): ClusterId {
 }
 
 export function HandbrakeProvider({ children }: { children: ReactNode }) {
-  const { address } = useWallet();
+  const { address, wallet, account } = useWallet();
+  const signer = useMemo(
+    () => (wallet && account ? createTransactionSigner(wallet, account) : null),
+    [wallet, account],
+  );
   const [cluster, setCluster] = useState<ClusterId>(readCluster);
   const [devMode, setDevMode] = useState(
     () => localStorage.getItem(DEV_KEY) === "1",
@@ -61,11 +66,11 @@ export function HandbrakeProvider({ children }: { children: ReactNode }) {
       devMode,
       setDevMode,
       adapter: devMode ? devAdapter : onchainAdapter,
-      ctx: { cluster, wallet: address },
+      ctx: { cluster, wallet: address, signer },
       devRole,
       setDevRole,
     }),
-    [cluster, devMode, address, devRole],
+    [cluster, devMode, address, signer, devRole],
   );
 
   return (

@@ -23,8 +23,8 @@ export function DepositForm({ overview }: { overview: VaultOverview }) {
   const [done, setDone] = useState<bigint | null>(null);
   const amount = parseSolInput(value);
   const dev = adapter.kind === "development";
-  const deposit = useVaultAction("Deposit", () =>
-    adapter.deposit(ctx, { vault: overview.vault.address, amountLamports: amount! }),
+  const deposit = useVaultAction("Deposit", (c) =>
+    adapter.deposit(c, { vault: overview.vault.address, amountLamports: amount! }),
   );
 
   const walletMax =
@@ -46,6 +46,7 @@ export function DepositForm({ overview }: { overview: VaultOverview }) {
         title="Deposit recorded"
         description={`${formatSol(done)} SOL is now in your vault. Withdrawing it will take the full delay.`}
         development={dev}
+        result={deposit.data}
         primary={{ to: "/app/vault", label: "View vault" }}
         resetLabel="Deposit more"
         onReset={() => {

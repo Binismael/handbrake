@@ -6,6 +6,7 @@ import {
   getSolBalance,
   isLive,
   type ActionResult,
+  type RequestContext,
   type TransactionPhase,
   type Vault,
   type VaultRole,
@@ -102,14 +103,15 @@ export function useVaultRole(vault: Vault | null | undefined): VaultRole {
 /** Wraps an adapter action with transaction phases, cache refresh and notifications. */
 export function useVaultAction<P>(
   label: string,
-  run: (params: P) => Promise<ActionResult>,
+  run: (ctx: RequestContext, params: P) => Promise<ActionResult>,
 ) {
   const qc = useQueryClient();
+  const { ctx } = useHandbrake();
   const [phase, setPhase] = useState<TransactionPhase>("idle");
   const mutation = useMutation({
     mutationFn: async (params: P) => {
       setPhase("preparing");
-      const result = await run(params);
+      const result = await run({ ...ctx, onPhase: setPhase }, params);
       setPhase("confirmed");
       return result;
     },

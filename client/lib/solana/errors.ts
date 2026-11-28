@@ -7,15 +7,6 @@ export class ProgramNotDeployedError extends Error {
   }
 }
 
-export class ProgramNotIntegratedError extends Error {
-  constructor(operation: string) {
-    super(
-      `"${operation}" requires the HandBrake program IDL, which has not been integrated yet.`,
-    );
-    this.name = "ProgramNotIntegratedError";
-  }
-}
-
 export class WalletRequiredError extends Error {
   constructor() {
     super("Connect a wallet to continue.");

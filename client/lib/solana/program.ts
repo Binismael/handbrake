@@ -1,18 +1,22 @@
 import { isAddress } from "@solana/kit";
+import type { ClusterId } from "./network";
 
 const configured = import.meta.env.VITE_HANDBRAKE_PROGRAM_ID as
   | string
   | undefined;
 
 /**
- * The HandBrake Anchor program ID. Intentionally null until a real program is deployed
- * and VITE_HANDBRAKE_PROGRAM_ID is set. Never hardcode a placeholder here.
+ * The deployed HandBrake program ID. Null until VITE_HANDBRAKE_PROGRAM_ID is set
+ * to a real deployment. Never hardcode a placeholder here.
  */
 export const HANDBRAKE_PROGRAM_ID: string | null =
   configured && isAddress(configured) ? configured : null;
 
-export type ProgramStatus = "not-deployed" | "configured-awaiting-idl";
+/** The cluster the configured program is deployed to. */
+export const HANDBRAKE_CLUSTER: ClusterId = "devnet";
+
+export type ProgramStatus = "not-deployed" | "deployed";
 
 export function getProgramStatus(): ProgramStatus {
-  return HANDBRAKE_PROGRAM_ID ? "configured-awaiting-idl" : "not-deployed";
+  return HANDBRAKE_PROGRAM_ID ? "deployed" : "not-deployed";
 }
