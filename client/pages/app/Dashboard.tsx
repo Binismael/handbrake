@@ -141,7 +141,7 @@ function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
         </Panel>
 
         <Panel bodyClassName="p-6">
-          <SecurityStatus vault={vault} programLive={false} />
+          <SecurityStatus vault={vault} programLive={adapter.kind === "onchain" && adapterAvailable} />
         </Panel>
       </div>
 
