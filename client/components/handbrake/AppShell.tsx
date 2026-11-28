@@ -10,6 +10,7 @@ import { WalletButton } from "./WalletButton";
 import { NetworkSelect } from "./NetworkSelect";
 import { DevModeToggle } from "./DevModeToggle";
 import { MonoLabel } from "./Label";
+import { ProfileSync } from "./ProfileSync";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -74,6 +75,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
+      <ProfileSync />
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-16 items-center px-5">
           <Link to="/" aria-label="HandBrake home">

@@ -7,10 +7,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { WalletProvider } from "@/lib/wallet/WalletProvider";
 import { HandbrakeProvider } from "@/lib/handbrake-context";
+import { SessionProvider } from "@/lib/supabase/SessionProvider";
 import { AppShell } from "@/components/handbrake/AppShell";
 import { PlaceholderPage } from "@/components/handbrake/PlaceholderPage";
 import Index from "./pages/Index";
 import Dashboard from "./pages/app/Dashboard";
+import Settings from "./pages/app/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -24,12 +26,12 @@ const PLACEHOLDER_ROUTES = [
   "pending",
   "guardian",
   "activity",
-  "settings",
 ];
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <WalletProvider>
+      <SessionProvider>
       <HandbrakeProvider>
         <TooltipProvider>
           <Toaster />
@@ -40,6 +42,7 @@ const App = () => (
               <Route path="/" element={<Index />} />
               <Route path="/app" element={<AppShell />}>
                 <Route index element={<Dashboard />} />
+                <Route path="settings" element={<Settings />} />
                 {PLACEHOLDER_ROUTES.map((p) => (
                   <Route key={p} path={p} element={<PlaceholderPage />} />
                 ))}
@@ -50,6 +53,7 @@ const App = () => (
           </BrowserRouter>
         </TooltipProvider>
       </HandbrakeProvider>
+      </SessionProvider>
     </WalletProvider>
   </QueryClientProvider>
 );

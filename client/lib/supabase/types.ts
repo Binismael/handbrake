@@ -1,0 +1,93 @@
+// Generated from the Supabase schema. Regenerate after migrations.
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: "17.1";
+  };
+  public: {
+    Tables: {
+      profiles: {
+        Row: {
+          created_at: string;
+          display_name: string | null;
+          id: string;
+          preferred_cluster: string;
+          updated_at: string;
+          wallet_address: string;
+        };
+        Insert: {
+          created_at?: string;
+          display_name?: string | null;
+          id: string;
+          preferred_cluster?: string;
+          updated_at?: string;
+          wallet_address: string;
+        };
+        Update: {
+          created_at?: string;
+          display_name?: string | null;
+          id?: string;
+          preferred_cluster?: string;
+          updated_at?: string;
+          wallet_address?: string;
+        };
+        Relationships: [];
+      };
+      vault_labels: {
+        Row: {
+          cluster: string;
+          created_at: string;
+          id: string;
+          label: string;
+          note: string | null;
+          updated_at: string;
+          user_id: string;
+          vault_address: string;
+        };
+        Insert: {
+          cluster: string;
+          created_at?: string;
+          id?: string;
+          label: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id?: string;
+          vault_address: string;
+        };
+        Update: {
+          cluster?: string;
+          created_at?: string;
+          id?: string;
+          label?: string;
+          note?: string | null;
+          updated_at?: string;
+          user_id?: string;
+          vault_address?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "vault_labels_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+    };
+    Views: { [_ in never]: never };
+    Functions: { [_ in never]: never };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
+export type VaultLabel = Database["public"]["Tables"]["vault_labels"]["Row"];

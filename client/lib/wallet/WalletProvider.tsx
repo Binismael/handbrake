@@ -14,6 +14,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -26,12 +27,15 @@ interface WalletContextValue {
   account: WalletAccount | null;
   address: string | null;
   status: WalletStatus;
+  /** False while a remembered wallet is being silently reconnected on load. */
+  ready: boolean;
   connect: (wallet: Wallet) => Promise<void>;
   disconnect: () => Promise<void>;
 }
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 const STORAGE_KEY = "handbrake.wallet";
+const RESTORE_TIMEOUT_MS = 2000;
 
 function isSolanaWallet(w: Wallet) {
   return (
@@ -53,6 +57,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [account, setAccount] = useState<WalletAccount | null>(null);
   const [status, setStatus] = useState<WalletStatus>("disconnected");
+  const [ready, setReady] = useState(() => !localStorage.getItem(STORAGE_KEY));
+  const restoreAttempted = useRef(false);
+
+  useEffect(() => {
+    if (ready) return;
+    const id = setTimeout(() => setReady(true), RESTORE_TIMEOUT_MS);
+    return () => clearTimeout(id);
+  }, [ready]);
 
   useEffect(() => {
     const registry = getWallets();
@@ -86,10 +98,12 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (wallet || status !== "disconnected") return;
+    if (restoreAttempted.current || wallet || status !== "disconnected") return;
     const remembered = localStorage.getItem(STORAGE_KEY);
     const match = remembered && wallets.find((w) => w.name === remembered);
-    if (match) void connect(match, true);
+    if (!match) return;
+    restoreAttempted.current = true;
+    void connect(match, true).finally(() => setReady(true));
   }, [wallets, wallet, status, connect]);
 
   useEffect(() => {
@@ -123,10 +137,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       account,
       address: account?.address ?? null,
       status,
+      ready,
       connect: (w) => connect(w),
       disconnect,
     }),
-    [wallets, wallet, account, status, connect, disconnect],
+    [wallets, wallet, account, status, ready, connect, disconnect],
   );
 
   return (
