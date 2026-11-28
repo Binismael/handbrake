@@ -30,6 +30,62 @@ const INSTALL_LINKS = [
   { name: "Backpack", url: "https://backpack.app/downloads" },
 ];
 
+// Wallet extensions do not inject into third-party iframes such as embedded previews.
+function isEmbedded() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function EmbeddedPreviewNotice() {
+  return (
+    <div className="rounded-lg border border-hold/30 bg-hold/[0.05] p-4">
+      <p className="text-sm text-bone">Your wallet can't reach this embedded preview</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+        Browser wallets like Solflare and Phantom only connect to pages opened in their own tab.
+        Open HandBrake in a new tab and connect from there.
+      </p>
+      <a
+        href={window.location.href}
+        target="_blank"
+        rel="noopener"
+        className="mt-3 inline-flex h-9 items-center gap-2 rounded-md bg-brake px-3.5 text-[13px] font-medium text-obsidian hover:bg-brake/90"
+      >
+        Open in new tab
+        <ExternalLink className="size-3.5" />
+      </a>
+    </div>
+  );
+}
+
+function InstallWalletNotice() {
+  return (
+    <div className="rounded-lg border border-dashed border-border p-4">
+      <p className="text-sm text-bone">No Solana wallet detected</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+        If your wallet is installed, make sure it is enabled for this site and refresh the page.
+        Otherwise, install one:
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {INSTALL_LINKS.map((l) => (
+          <a
+            key={l.name}
+            href={l.url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[13px] text-bone hover:bg-graphite"
+          >
+            {l.name}
+            <ExternalLink className="size-3 text-muted-foreground" />
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function WalletDialog({
   open,
   onOpenChange,
@@ -90,27 +146,10 @@ export function WalletDialog({
               </li>
             ))}
           </ul>
+        ) : isEmbedded() ? (
+          <EmbeddedPreviewNotice />
         ) : (
-          <div className="rounded-lg border border-dashed border-border p-4">
-            <p className="text-sm text-bone">No Solana wallet detected</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-              Install a Wallet Standard compatible wallet, then refresh this page.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {INSTALL_LINKS.map((l) => (
-                <a
-                  key={l.name}
-                  href={l.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-[13px] text-bone hover:bg-graphite"
-                >
-                  {l.name}
-                  <ExternalLink className="size-3 text-muted-foreground" />
-                </a>
-              ))}
-            </div>
-          </div>
+          <InstallWalletNotice />
         )}
       </DialogContent>
     </Dialog>
@@ -118,11 +157,25 @@ export function WalletDialog({
 }
 
 export function WalletButton({ className }: { className?: string }) {
-  const { status, address, wallet, disconnect } = useWallet();
+  const { status, address, wallet, wallets, connect, disconnect } = useWallet();
   const { cluster } = useHandbrake();
   const { data: profile } = useProfile();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const handleConnectClick = async () => {
+    if (wallets.length !== 1) {
+      setOpen(true);
+      return;
+    }
+    const only = wallets[0];
+    try {
+      await connect(only);
+      notify.success("Wallet connected", `${only.name} is now connected.`);
+    } catch (err) {
+      notify.error("Connection rejected", (err as Error).message);
+    }
+  };
 
   if (status !== "connected" || !address) {
     return (
@@ -130,7 +183,7 @@ export function WalletButton({ className }: { className?: string }) {
         <Button
           size="sm"
           className={cn("h-9", className)}
-          onClick={() => setOpen(true)}
+          onClick={() => void handleConnectClick()}
           disabled={status === "connecting"}
         >
           {status === "connecting" ? (
