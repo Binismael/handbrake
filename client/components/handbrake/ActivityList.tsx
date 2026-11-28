@@ -1,33 +1,9 @@
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Ban,
-  Clock,
-  ExternalLink,
-  Vault,
-} from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { formatDistanceToNowStrict } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useHandbrake } from "@/lib/handbrake-context";
-import {
-  explorerUrl,
-  formatSol,
-  shortAddress,
-  type ActivityItem,
-  type ActivityKind,
-} from "@/lib/solana";
-
-export const ACTIVITY_KINDS: Record<
-  ActivityKind,
-  { label: string; icon: typeof Clock; cls: string }
-> = {
-  vault_created: { label: "Vault created", icon: Vault, cls: "text-bone" },
-  deposit: { label: "Deposit", icon: ArrowDownLeft, cls: "text-bone" },
-  withdrawal_requested: { label: "Withdrawal requested", icon: Clock, cls: "text-hold" },
-  withdrawal_cancelled: { label: "Cancelled by guardian", icon: Ban, cls: "text-brake" },
-  withdrawal_executed: { label: "Withdrawal executed", icon: ArrowUpRight, cls: "text-muted-foreground" },
-  guardian_set: { label: "Guardian assigned", icon: Vault, cls: "text-bone" },
-};
+import { explorerUrl, formatSol, shortAddress, type ActivityItem } from "@/lib/solana";
+import { ACTIVITY_KINDS } from "./activity-kinds";
 
 export function ActivityList({
   items,

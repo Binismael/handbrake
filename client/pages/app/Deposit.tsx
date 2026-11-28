@@ -13,7 +13,7 @@ export default function Deposit() {
       />
       <VaultGate>
         {(overview) => (
-          <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
             <DepositForm overview={overview} />
             <Panel title="Before you deposit">
               <ul className="flex flex-col gap-4 text-[13.5px] leading-relaxed text-muted-foreground">

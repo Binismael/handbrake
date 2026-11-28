@@ -5,8 +5,9 @@ import { Panel } from "@/components/handbrake/Panel";
 import { EmptyState } from "@/components/handbrake/EmptyState";
 import { ConnectWalletState, ProgramUnavailableState } from "@/components/handbrake/VaultGate";
 import { GuardianVaultSection } from "@/components/guardian/GuardianVaultSection";
+import { AlertsPrompt } from "@/components/guardian/AlertsPrompt";
 import { useHandbrake } from "@/lib/handbrake-context";
-import { useWallet } from "@/lib/wallet/WalletProvider";
+import { useWallet } from "@/lib/wallet/wallet-context";
 import { useGuardianVaults } from "@/hooks/use-vault";
 import { useNow } from "@/hooks/use-now";
 
@@ -73,7 +74,7 @@ export default function Guardian() {
         title="Guardian"
         description="Vaults that name this wallet as guardian. Review every request before its timer ends."
       />
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div>
           {!address && !devMode ? (
             <ConnectWalletState title="Connect your guardian wallet" />
@@ -83,7 +84,10 @@ export default function Guardian() {
             <GuardedVaults />
           )}
         </div>
-        <GuardianGuide />
+        <div className="flex flex-col gap-6">
+          <AlertsPrompt />
+          <GuardianGuide />
+        </div>
       </div>
     </div>
   );

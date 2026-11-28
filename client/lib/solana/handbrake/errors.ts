@@ -36,6 +36,8 @@ export function describeTransactionError(
     if (known) return known.endsWith(".") ? known : `${known}.`;
     if (code === 0 && context.instruction === "create_vault")
       return "This wallet already owns a vault.";
+    if (code === 0 && context.instruction === "propose_config_change")
+      return "A settings change is already pending. Cancel or apply it first.";
     if (code === 1) return "Your wallet does not have enough SOL for this.";
     return `The HandBrake program rejected the transaction (code ${code}).`;
   }

@@ -183,4 +183,33 @@ describe.skipIf(!RPC || !PROGRAM_ID)("on-chain adapter against a live cluster", 
     expect(cancelled.actor).toBe(guardian.address);
     expect(cancelled.amountLamports).toBe(first.amountLamports);
   }, 240_000);
+
+  it("time-locks guardian changes and lets the guardian block them", async () => {
+    const o = ctxFor(owner);
+    const g = ctxFor(guardian);
+    const vault = (await adapter.getVaultForOwner(o))!;
+    expect(await adapter.getConfigChange(o, vault.address)).toBeNull();
+
+    await adapter.proposeConfigChange(o, { vault: vault.address, newGuardian: outsider.address, newDelaySeconds: 7200 });
+    const change = (await adapter.getConfigChange(g, vault.address))!;
+    expect(change.newGuardian).toBe(outsider.address);
+    expect(change.newDelaySeconds).toBe(7200);
+    expect(change.effectiveAt - change.proposedAt).toBe(3600_000);
+
+    await expect(
+      adapter.proposeConfigChange(o, { vault: vault.address, newGuardian: outsider.address, newDelaySeconds: 7200 }),
+    ).rejects.toThrow(/already pending/);
+    await expect(adapter.applyConfigChange(o, { vault: vault.address })).rejects.toThrow(/waiting period/);
+
+    await adapter.cancelConfigChange(g, { vault: vault.address });
+    expect(await adapter.getConfigChange(o, vault.address)).toBeNull();
+    expect((await adapter.getVaultForOwner(o))!.guardian).toBe(guardian.address);
+
+    await adapter.proposeConfigChange(o, { vault: vault.address, newGuardian: guardian.address, newDelaySeconds: 7200 });
+    await adapter.cancelConfigChange(o, { vault: vault.address });
+    expect(await adapter.getConfigChange(o, vault.address)).toBeNull();
+
+    const kinds = (await adapter.getActivity(o, vault.address)).map((a) => a.kind);
+    expect(kinds).toEqual(expect.arrayContaining(["config_change_proposed", "config_change_cancelled"]));
+  }, 240_000);
 });

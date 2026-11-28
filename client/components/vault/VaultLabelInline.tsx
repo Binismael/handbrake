@@ -3,7 +3,7 @@ import { Pencil, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useVaultLabels } from "@/hooks/use-profile";
 import { useHandbrake } from "@/lib/handbrake-context";
-import { useSession } from "@/lib/supabase/SessionProvider";
+import { useSession } from "@/lib/supabase/session-context";
 import { VaultLabelDialog } from "@/components/settings/VaultLabelDialog";
 
 /** Shows the user's private off-chain name for a vault, when signed in. */

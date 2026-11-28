@@ -13,6 +13,23 @@ export type Database = {
   };
   public: {
     Tables: {
+      alert_channels: {
+        Row: {
+          app_url: string;
+          linked_at: string;
+          notify_as_guardian: boolean;
+          notify_as_owner: boolean;
+          telegram_chat_id: number;
+          telegram_username: string | null;
+          user_id: string;
+        };
+        Insert: never;
+        Update: {
+          notify_as_guardian?: boolean;
+          notify_as_owner?: boolean;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -91,3 +108,4 @@ export type Database = {
 
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 export type VaultLabel = Database["public"]["Tables"]["vault_labels"]["Row"];
+export type AlertChannel = Database["public"]["Tables"]["alert_channels"]["Row"];

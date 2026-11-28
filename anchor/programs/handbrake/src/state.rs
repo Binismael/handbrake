@@ -35,6 +35,44 @@ pub struct Withdrawal {
     pub bump: u8,
 }
 
+/// A pending guardian/delay change. Takes effect only after the vault's current delay.
+#[account]
+#[derive(InitSpace)]
+pub struct ConfigChange {
+    pub vault: Pubkey,
+    pub new_guardian: Pubkey,
+    pub new_delay_seconds: i64,
+    pub proposed_at: i64,
+    pub effective_at: i64,
+    pub bump: u8,
+}
+
+#[event]
+pub struct ConfigChangeProposed {
+    pub vault: Pubkey,
+    pub new_guardian: Pubkey,
+    pub new_delay_seconds: i64,
+    pub effective_at: i64,
+    pub timestamp: i64,
+}
+
+#[event]
+pub struct ConfigChangeCancelled {
+    pub vault: Pubkey,
+    pub cancelled_by: Pubkey,
+    pub timestamp: i64,
+}
+
+#[event]
+pub struct ConfigChangeApplied {
+    pub vault: Pubkey,
+    pub old_guardian: Pubkey,
+    pub new_guardian: Pubkey,
+    pub old_delay_seconds: i64,
+    pub new_delay_seconds: i64,
+    pub timestamp: i64,
+}
+
 #[event]
 pub struct VaultCreated {
     pub vault: Pubkey,

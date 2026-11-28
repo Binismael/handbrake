@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
-import { useSession } from "@/lib/supabase/SessionProvider";
+import { useSession } from "@/lib/supabase/session-context";
 import type { Profile, VaultLabel } from "@/lib/supabase/types";
 import type { ClusterId } from "@/lib/solana";
 

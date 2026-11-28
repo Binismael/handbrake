@@ -29,7 +29,7 @@ export function DevScenarioControls() {
           title={`Reset development data: ${s.label}`}
           className={cn(
             "h-6 rounded px-2 font-mono text-[11px] transition-colors",
-            current === s.id ? "bg-solana/20 text-solana" : "text-solana/70 hover:bg-solana/10 hover:text-solana",
+            current === s.id ? "bg-solana text-obsidian" : "text-solana/90 hover:bg-solana/10 hover:text-solana",
           )}
         >
           {s.label}

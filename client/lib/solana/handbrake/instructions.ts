@@ -81,6 +81,45 @@ export function cancelWithdrawalIx(
   };
 }
 
+export function proposeConfigChangeIx(
+  programId: Address,
+  accounts: { owner: Address; vault: Address; configChange: Address },
+  args: { newGuardian: Address; newDelaySeconds: number },
+): Instruction {
+  return {
+    programAddress: programId,
+    accounts: [
+      signerWritable(accounts.owner),
+      readonly(accounts.vault),
+      writable(accounts.configChange),
+      readonly(SYSTEM_PROGRAM),
+    ],
+    data: concat(IX.proposeConfigChange, pubkey.encode(args.newGuardian), i64.encode(BigInt(args.newDelaySeconds))),
+  };
+}
+
+export function cancelConfigChangeIx(
+  programId: Address,
+  accounts: { authority: Address; owner: Address; vault: Address; configChange: Address },
+): Instruction {
+  return {
+    programAddress: programId,
+    accounts: [signer(accounts.authority), writable(accounts.owner), readonly(accounts.vault), writable(accounts.configChange)],
+    data: IX.cancelConfigChange,
+  };
+}
+
+export function applyConfigChangeIx(
+  programId: Address,
+  accounts: { owner: Address; vault: Address; configChange: Address },
+): Instruction {
+  return {
+    programAddress: programId,
+    accounts: [signerWritable(accounts.owner), writable(accounts.vault), writable(accounts.configChange)],
+    data: IX.applyConfigChange,
+  };
+}
+
 export function executeWithdrawalIx(
   programId: Address,
   accounts: { owner: Address; vault: Address; withdrawal: Address; destination: Address },

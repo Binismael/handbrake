@@ -2,9 +2,10 @@ import { AccountSyncCard } from "@/components/settings/AccountSyncCard";
 import { PreferencesCard } from "@/components/settings/PreferencesCard";
 import { VaultLabelsCard } from "@/components/settings/VaultLabelsCard";
 import { DataPolicyCard } from "@/components/settings/DataPolicyCard";
+import { AlertsCard } from "@/components/settings/AlertsCard";
 import { Panel } from "@/components/handbrake/Panel";
 import { EmptyState } from "@/components/handbrake/EmptyState";
-import { useSession } from "@/lib/supabase/SessionProvider";
+import { useSession } from "@/lib/supabase/session-context";
 import { Lock, ShieldAlert } from "lucide-react";
 import { VaultConfigPanel } from "@/components/vault/VaultConfigPanel";
 import { useOwnerVault } from "@/hooks/use-vault";
@@ -23,9 +24,10 @@ export default function Settings() {
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           <AccountSyncCard />
+          <AlertsCard />
           {status === "signed-in" ? (
             <PreferencesCard />
           ) : (

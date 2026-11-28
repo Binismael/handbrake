@@ -13,7 +13,7 @@
     --graphite: 252 7% 14%;
     --bone: 36 17% 94%;
     --brake: 155 89% 51%;
-    --solana: 267 100% 64%;
+    --solana: 267 100% 74%;
     --hold: 36 80% 57%;
     --danger: 3 75% 60%;
 
@@ -36,7 +36,7 @@
     --muted: 240 6% 16%;
     --muted-foreground: 30 4% 60%;
 
-    --subtle: 30 3% 44%;
+    --subtle: 30 3% 53%;
 
     --accent: var(--graphite);
     --accent-foreground: var(--bone);

@@ -13,7 +13,7 @@ export default function Withdraw() {
       />
       <VaultGate>
         {(overview) => (
-          <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
             <WithdrawForm overview={overview} />
             <Panel title="What happens next">
               <ol className="flex flex-col gap-4">

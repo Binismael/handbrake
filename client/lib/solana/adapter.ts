@@ -1,6 +1,7 @@
 import type {
   ActionResult,
   ActivityItem,
+  PendingConfigChange,
   PendingWithdrawal,
   RequestContext,
   Vault,
@@ -29,6 +30,12 @@ export interface WithdrawalActionParams {
   withdrawalId: string;
 }
 
+export interface ConfigChangeParams {
+  vault: string;
+  newGuardian: string;
+  newDelaySeconds: number;
+}
+
 /**
  * The single boundary between the interface and the HandBrake program.
  * UI components only talk to this interface; the Anchor client plugs in behind it.
@@ -45,6 +52,7 @@ export interface HandbrakeAdapter {
     vault: string,
   ): Promise<PendingWithdrawal[]>;
   getActivity(ctx: RequestContext, vault: string): Promise<ActivityItem[]>;
+  getConfigChange(ctx: RequestContext, vault: string): Promise<PendingConfigChange | null>;
 
   createVault(
     ctx: RequestContext,
@@ -63,4 +71,7 @@ export interface HandbrakeAdapter {
     ctx: RequestContext,
     params: WithdrawalActionParams,
   ): Promise<ActionResult>;
+  proposeConfigChange(ctx: RequestContext, params: ConfigChangeParams): Promise<ActionResult>;
+  cancelConfigChange(ctx: RequestContext, params: { vault: string }): Promise<ActionResult>;
+  applyConfigChange(ctx: RequestContext, params: { vault: string }): Promise<ActionResult>;
 }

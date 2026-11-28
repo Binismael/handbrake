@@ -60,3 +60,8 @@ export function describeDelayLong(seconds: number): string {
   if (Number.isInteger(hours)) return `${hours} hour`;
   return `${Math.round(seconds / 60)} minute`;
 }
+
+/** Network fee plus rent for one new program account, with headroom. */
+export const ACCOUNT_ACTION_LAMPORTS = 5_000_000n;
+/** A plain signature fee, with headroom. */
+export const SIGN_ONLY_LAMPORTS = 50_000n;

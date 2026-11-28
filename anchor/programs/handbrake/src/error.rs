@@ -24,4 +24,8 @@ pub enum HandbrakeError {
     DestinationMismatch,
     #[msg("Arithmetic overflow")]
     Overflow,
+    #[msg("The settings change is still in its waiting period")]
+    ConfigChangeNotReady,
+    #[msg("The proposed settings are the same as the current ones")]
+    NoConfigChange,
 }

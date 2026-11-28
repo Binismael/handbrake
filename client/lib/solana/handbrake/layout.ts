@@ -30,11 +30,15 @@ export const IX = {
   requestWithdrawal: discriminator(idl.instructions, "request_withdrawal"),
   cancelWithdrawal: discriminator(idl.instructions, "cancel_withdrawal"),
   executeWithdrawal: discriminator(idl.instructions, "execute_withdrawal"),
+  proposeConfigChange: discriminator(idl.instructions, "propose_config_change"),
+  cancelConfigChange: discriminator(idl.instructions, "cancel_config_change"),
+  applyConfigChange: discriminator(idl.instructions, "apply_config_change"),
 };
 
 export const ACCOUNT = {
   vault: discriminator(idl.accounts, "Vault"),
   withdrawal: discriminator(idl.accounts, "Withdrawal"),
+  configChange: discriminator(idl.accounts, "ConfigChange"),
 };
 
 export const EVENT = {
@@ -43,6 +47,9 @@ export const EVENT = {
   withdrawalRequested: discriminator(idl.events, "WithdrawalRequested"),
   withdrawalCancelled: discriminator(idl.events, "WithdrawalCancelled"),
   withdrawalExecuted: discriminator(idl.events, "WithdrawalExecuted"),
+  configChangeProposed: discriminator(idl.events, "ConfigChangeProposed"),
+  configChangeCancelled: discriminator(idl.events, "ConfigChangeCancelled"),
+  configChangeApplied: discriminator(idl.events, "ConfigChangeApplied"),
 };
 
 export const VAULT_SIZE = 8 + 32 + 32 + 8 + 8 + 8 + 8 + 1;
@@ -81,6 +88,16 @@ export const withdrawalDecoder = getStructDecoder([
   ["bump", getU8Decoder()],
 ]);
 
+export const configChangeDecoder = getStructDecoder([
+  ["discriminator", skipDiscriminator],
+  ["vault", pubkey],
+  ["newGuardian", pubkey],
+  ["newDelaySeconds", getI64Decoder()],
+  ["proposedAt", getI64Decoder()],
+  ["effectiveAt", getI64Decoder()],
+  ["bump", getU8Decoder()],
+]);
+
 export function hasDiscriminator(data: Uint8Array, disc: Uint8Array) {
   return disc.every((b, i) => data[i] === b);
 }
@@ -94,6 +111,14 @@ export async function findVaultAddress(programId: string, owner: string) {
   const [pda] = await getProgramDerivedAddress({
     programAddress: address(programId),
     seeds: [utf8.encode("vault"), addressBytes.encode(address(owner))],
+  });
+  return pda;
+}
+
+export async function findConfigChangeAddress(programId: string, vault: Address) {
+  const [pda] = await getProgramDerivedAddress({
+    programAddress: address(programId),
+    seeds: [utf8.encode("config"), addressBytes.encode(vault)],
   });
   return pda;
 }

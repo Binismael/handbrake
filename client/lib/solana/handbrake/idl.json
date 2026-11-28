@@ -4,13 +4,157 @@
     "name": "handbrake",
     "version": "0.1.0",
     "spec": "0.1.0",
-    "description": "Created with Anchor"
+    "description": "HandBrake: delayed-withdrawal SOL vault with a cancelling guardian"
   },
   "docs": [
     "HandBrake: a SOL vault where every withdrawal waits out a fixed delay,",
     "during which an independent guardian can cancel it."
   ],
   "instructions": [
+    {
+      "name": "apply_config_change",
+      "discriminator": [
+        18,
+        84,
+        124,
+        38,
+        182,
+        155,
+        7,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          },
+          "relations": [
+            "config_change"
+          ]
+        },
+        {
+          "name": "config_change",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cancel_config_change",
+      "discriminator": [
+        222,
+        114,
+        136,
+        167,
+        183,
+        86,
+        61,
+        158
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault.owner",
+                "account": "Vault"
+              }
+            ]
+          },
+          "relations": [
+            "config_change"
+          ]
+        },
+        {
+          "name": "config_change",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
     {
       "name": "cancel_withdrawal",
       "discriminator": [
@@ -286,6 +430,87 @@
       "args": []
     },
     {
+      "name": "propose_config_change",
+      "discriminator": [
+        165,
+        15,
+        231,
+        227,
+        223,
+        229,
+        247,
+        119
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault"
+          ]
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config_change",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_guardian",
+          "type": "pubkey"
+        },
+        {
+          "name": "new_delay_seconds",
+          "type": "i64"
+        }
+      ]
+    },
+    {
       "name": "request_withdrawal",
       "discriminator": [
         251,
@@ -379,6 +604,19 @@
   ],
   "accounts": [
     {
+      "name": "ConfigChange",
+      "discriminator": [
+        66,
+        190,
+        137,
+        211,
+        119,
+        226,
+        226,
+        47
+      ]
+    },
+    {
       "name": "Vault",
       "discriminator": [
         211,
@@ -406,6 +644,45 @@
     }
   ],
   "events": [
+    {
+      "name": "ConfigChangeApplied",
+      "discriminator": [
+        65,
+        124,
+        47,
+        248,
+        1,
+        25,
+        230,
+        154
+      ]
+    },
+    {
+      "name": "ConfigChangeCancelled",
+      "discriminator": [
+        66,
+        48,
+        129,
+        141,
+        104,
+        33,
+        113,
+        2
+      ]
+    },
+    {
+      "name": "ConfigChangeProposed",
+      "discriminator": [
+        57,
+        212,
+        96,
+        3,
+        9,
+        29,
+        225,
+        198
+      ]
+    },
     {
       "name": "Deposited",
       "discriminator": [
@@ -527,9 +804,134 @@
       "code": 6010,
       "name": "Overflow",
       "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6011,
+      "name": "ConfigChangeNotReady",
+      "msg": "The settings change is still in its waiting period"
+    },
+    {
+      "code": 6012,
+      "name": "NoConfigChange",
+      "msg": "The proposed settings are the same as the current ones"
     }
   ],
   "types": [
+    {
+      "name": "ConfigChange",
+      "docs": [
+        "A pending guardian/delay change. Takes effect only after the vault's current delay."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_delay_seconds",
+            "type": "i64"
+          },
+          {
+            "name": "proposed_at",
+            "type": "i64"
+          },
+          {
+            "name": "effective_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigChangeApplied",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "old_delay_seconds",
+            "type": "i64"
+          },
+          {
+            "name": "new_delay_seconds",
+            "type": "i64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigChangeCancelled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "cancelled_by",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigChangeProposed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "new_delay_seconds",
+            "type": "i64"
+          },
+          {
+            "name": "effective_at",
+            "type": "i64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
     {
       "name": "Deposited",
       "type": {
@@ -792,6 +1194,11 @@
     }
   ],
   "constants": [
+    {
+      "name": "CONFIG_CHANGE_SEED",
+      "type": "bytes",
+      "value": "[99, 111, 110, 102, 105, 103]"
+    },
     {
       "name": "MAX_DELAY_SECONDS",
       "type": "i64",

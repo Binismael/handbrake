@@ -2,6 +2,7 @@ import type { HandbrakeAdapter } from "./adapter";
 import { MAX_DELAY_SECONDS, MIN_DELAY_SECONDS, solToLamports } from "./format";
 import type {
   ActivityItem,
+  PendingConfigChange,
   PendingWithdrawal,
   RequestContext,
   Vault,
@@ -24,6 +25,7 @@ interface DevState {
   vault: Vault | null;
   withdrawals: PendingWithdrawal[];
   activity: ActivityItem[];
+  configChange: PendingConfigChange | null;
 }
 
 let scenario: DevScenario = "seeded";
@@ -32,7 +34,7 @@ let counter = 0;
 const nextId = (prefix: string) => `${prefix}-dev-${++counter}`;
 
 function seed(owner: string): DevState {
-  if (scenario === "empty") return { vault: null, withdrawals: [], activity: [] };
+  if (scenario === "empty") return { vault: null, withdrawals: [], activity: [], configChange: null };
 
   const now = Date.now();
   const min = 60_000;
@@ -90,7 +92,7 @@ function seed(owner: string): DevState {
     vault: DEV_VAULT,
     source: "development" as const,
   }));
-  return { vault, withdrawals, activity };
+  return { vault, withdrawals, activity, configChange: null };
 }
 
 function getState(ctx: RequestContext): DevState {
@@ -244,6 +246,58 @@ export const devAdapter: HandbrakeAdapter = {
       timestamp: Date.now(),
     });
     return devResult("Development withdrawal executed locally. No SOL moved.");
+  },
+
+  async getConfigChange(ctx) {
+    await latency();
+    const { configChange } = getState(ctx);
+    return configChange ? { ...configChange } : null;
+  },
+
+  async proposeConfigChange(ctx, { newGuardian, newDelaySeconds }) {
+    await latency();
+    const s = getState(ctx);
+    const vault = requireVault(s);
+    if (s.configChange) throw new Error("A settings change is already pending. Cancel or apply it first.");
+    if (newGuardian === vault.owner) throw new Error("Guardian must be a different wallet from the owner.");
+    if (newDelaySeconds < MIN_DELAY_SECONDS || newDelaySeconds > MAX_DELAY_SECONDS)
+      throw new Error("Delay must be between 1 hour and 30 days.");
+    if (newGuardian === vault.guardian && newDelaySeconds === vault.delaySeconds)
+      throw new Error("The proposed settings are the same as the current ones.");
+    const now = Date.now();
+    s.configChange = {
+      vault: vault.address,
+      newGuardian,
+      newDelaySeconds,
+      proposedAt: now,
+      effectiveAt: now + vault.delaySeconds * 1000,
+      source: "development",
+    };
+    log(s, { kind: "config_change_proposed", actor: vault.owner, timestamp: now });
+    return devResult("Development settings change proposed locally.");
+  },
+
+  async cancelConfigChange(ctx) {
+    await latency();
+    const s = getState(ctx);
+    if (!s.configChange) throw new Error("No settings change is pending.");
+    s.configChange = null;
+    log(s, { kind: "config_change_cancelled", actor: ctx.wallet ?? DEV_GUARDIAN, timestamp: Date.now() });
+    return devResult("Development settings change cancelled locally.");
+  },
+
+  async applyConfigChange(ctx) {
+    await latency();
+    const s = getState(ctx);
+    const vault = requireVault(s);
+    const change = s.configChange;
+    if (!change) throw new Error("No settings change is pending.");
+    if (Date.now() < change.effectiveAt) throw new Error("The settings change is still in its waiting period.");
+    vault.guardian = change.newGuardian;
+    vault.delaySeconds = change.newDelaySeconds;
+    s.configChange = null;
+    log(s, { kind: "config_changed", actor: vault.owner, timestamp: Date.now() });
+    return devResult("Development settings applied locally.");
   },
 };
 

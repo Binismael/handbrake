@@ -7,18 +7,12 @@ import { Panel } from "@/components/handbrake/Panel";
 import { ConfirmDialog } from "@/components/handbrake/ConfirmDialog";
 import { TransactionStatus } from "@/components/handbrake/TransactionStatus";
 import { useHandbrake } from "@/lib/handbrake-context";
-import { useVaultAction } from "@/hooks/use-vault";
-import { describeDelay, DEV_OWNER, shortAddress } from "@/lib/solana";
+import { useVaultAction, useWalletBalance } from "@/hooks/use-vault";
+import { describeDelay, DEV_OWNER, formatSol, shortAddress } from "@/lib/solana";
+import { FeeBalanceNotice } from "@/components/handbrake/FeeBalanceNotice";
 import { fieldClass } from "@/components/settings/fields";
 import { cn } from "@/lib/utils";
-
-const DELAYS = [
-  { seconds: 3600, label: "1 hour", hint: "Fast access, short reaction window" },
-  { seconds: 12 * 3600, label: "12 hours", hint: "Overnight protection" },
-  { seconds: 24 * 3600, label: "24 hours", hint: "Recommended" },
-  { seconds: 72 * 3600, label: "3 days", hint: "Long-term holdings" },
-  { seconds: 7 * 86400, label: "7 days", hint: "Cold storage" },
-];
+import { DelayPicker } from "./DelayPicker";
 
 export function CreateVaultForm() {
   const { adapter, ctx } = useHandbrake();
@@ -26,6 +20,7 @@ export function CreateVaultForm() {
   const [guardian, setGuardian] = useState("");
   const [delay, setDelay] = useState(24 * 3600);
   const [confirming, setConfirming] = useState(false);
+  const balance = useWalletBalance();
   const create = useVaultAction("Vault creation", (c) =>
     adapter.createVault(c, { guardian: guardian.trim(), delaySeconds: delay }),
   );
@@ -71,30 +66,14 @@ export function CreateVaultForm() {
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-3 text-[13px] text-muted-foreground">Withdrawal delay</legend>
-          <div className="grid gap-2 sm:grid-cols-5">
-            {DELAYS.map((d) => (
-              <button
-                key={d.seconds}
-                type="button"
-                onClick={() => setDelay(d.seconds)}
-                aria-pressed={delay === d.seconds}
-                className={cn(
-                  "flex flex-col items-start gap-1 rounded-lg border px-3 py-3 text-left transition-colors",
-                  delay === d.seconds
-                    ? "border-brake/60 bg-brake/[0.06]"
-                    : "border-border bg-obsidian/50 hover:border-bone/20",
-                )}
-              >
-                <span className="font-mono text-[14px] text-bone">{d.label}</span>
-                <span className="text-[11.5px] leading-snug text-muted-foreground">{d.hint}</span>
-              </button>
-            ))}
-          </div>
+          <DelayPicker value={delay} onChange={setDelay} />
           <p className="text-[12.5px] leading-relaxed text-subtle">
             Longer delays give your guardian more time to react. Every withdrawal, including your
             own, waits this long.
           </p>
         </fieldset>
+
+        <FeeBalanceNotice />
 
         <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
           {create.phase !== "idle" ? (
@@ -106,6 +85,11 @@ export function CreateVaultForm() {
           ) : (
             <p className="text-[13px] text-muted-foreground">
               Owner: <span className="font-mono text-bone">{shortAddress(owner)}</span>
+              {balance.data !== undefined && adapter.kind === "onchain" && (
+                <>
+                  {" "}· Balance: <span className="font-mono text-bone">{formatSol(balance.data)} SOL</span>
+                </>
+              )}
             </p>
           )}
           <Button type="submit" disabled={!canSubmit}>

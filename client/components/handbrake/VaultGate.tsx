@@ -3,7 +3,7 @@ import { FlaskConical, RadioTower, Vault as VaultIcon, Wallet } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHandbrake } from "@/lib/handbrake-context";
-import { useWallet } from "@/lib/wallet/WalletProvider";
+import { useWallet } from "@/lib/wallet/wallet-context";
 import { useVaultOverview } from "@/hooks/use-vault";
 import { useNow } from "@/hooks/use-now";
 import type { Vault } from "@/lib/solana";

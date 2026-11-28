@@ -1,15 +1,14 @@
 import type { Session } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
-import { useWallet } from "@/lib/wallet/WalletProvider";
+import { SessionContext, type SessionContextValue, type SessionStatus } from "./session-context";
+import { useWallet } from "@/lib/wallet/wallet-context";
 import { supabase } from "./client";
 import {
   SIGN_IN_STATEMENT,
@@ -17,24 +16,8 @@ import {
   toSupabaseSolanaWallet,
 } from "./wallet-auth";
 
-export type SessionStatus =
-  | "unconfigured"
-  | "loading"
-  | "signed-out"
-  | "signing-in"
-  | "signed-in";
 
-interface SessionContextValue {
-  status: SessionStatus;
-  session: Session | null;
-  /** Wallet address of the signed-in account, read from its verified profile. */
-  sessionWallet: string | null;
-  canSignIn: boolean;
-  signIn: () => Promise<void>;
-  signOut: () => Promise<void>;
-}
 
-const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const { wallet, account, status: walletStatus, ready: walletReady } = useWallet();
@@ -128,10 +111,4 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
   );
-}
-
-export function useSession() {
-  const ctx = useContext(SessionContext);
-  if (!ctx) throw new Error("useSession must be used inside SessionProvider");
-  return ctx;
 }

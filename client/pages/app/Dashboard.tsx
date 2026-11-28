@@ -21,7 +21,7 @@ import { WalletButton } from "@/components/handbrake/WalletButton";
 import { RolePreviewToggle } from "@/components/handbrake/RolePreviewToggle";
 import { NoVaultState } from "@/components/handbrake/VaultGate";
 import { useHandbrake } from "@/lib/handbrake-context";
-import { useWallet } from "@/lib/wallet/WalletProvider";
+import { useWallet } from "@/lib/wallet/wallet-context";
 import { useNow } from "@/hooks/use-now";
 import {
   useActivity,
@@ -50,7 +50,7 @@ export default function Dashboard() {
       <div className="flex flex-col gap-6">
         <PageHeading />
         <ConnectPrompt onPreview={() => setDevMode(true)} />
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <ProgramIntegrationPanel />
           <ProtectionFlowPanel />
         </div>
@@ -119,7 +119,7 @@ function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
 
       {adapterAvailable && vaultQuery.isSuccess && !vault && <NoVaultState />}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Panel className="lg:col-span-2" bodyClassName="flex flex-col gap-6 p-6">
           <VaultBalance
             vault={vault}
@@ -145,7 +145,7 @@ function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="flex flex-col gap-4 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">

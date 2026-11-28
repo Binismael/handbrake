@@ -6,7 +6,7 @@ import { Panel } from "@/components/handbrake/Panel";
 import { EmptyState } from "@/components/handbrake/EmptyState";
 import { ConfirmDialog } from "@/components/handbrake/ConfirmDialog";
 import { useDeleteVaultLabel, useVaultLabels } from "@/hooks/use-profile";
-import { useSession } from "@/lib/supabase/SessionProvider";
+import { useSession } from "@/lib/supabase/session-context";
 import { notify } from "@/lib/notify";
 import { CLUSTERS, shortAddress, type ClusterId } from "@/lib/solana";
 import type { VaultLabel } from "@/lib/supabase/types";

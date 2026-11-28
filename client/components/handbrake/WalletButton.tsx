@@ -17,7 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useWallet } from "@/lib/wallet/WalletProvider";
+import { useWallet } from "@/lib/wallet/wallet-context";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { explorerUrl, shortAddress } from "@/lib/solana";
 import { notify } from "@/lib/notify";

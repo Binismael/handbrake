@@ -86,6 +86,32 @@ const decoders = [
       timestamp: Number(e.timestamp) * 1000,
     }),
   },
+  {
+    disc: EVENT.configChangeProposed,
+    decoder: getStructDecoder([["vault", pk], ["newGuardian", pk], ["newDelay", i64], ["effectiveAt", i64], ["timestamp", i64]]),
+    map: (e: any): DecodedEvent => ({ kind: "config_change_proposed", timestamp: Number(e.timestamp) * 1000 }),
+  },
+  {
+    disc: EVENT.configChangeCancelled,
+    decoder: getStructDecoder([["vault", pk], ["cancelledBy", pk], ["timestamp", i64]]),
+    map: (e: any): DecodedEvent => ({
+      kind: "config_change_cancelled",
+      actor: e.cancelledBy,
+      timestamp: Number(e.timestamp) * 1000,
+    }),
+  },
+  {
+    disc: EVENT.configChangeApplied,
+    decoder: getStructDecoder([
+      ["vault", pk],
+      ["oldGuardian", pk],
+      ["newGuardian", pk],
+      ["oldDelay", i64],
+      ["newDelay", i64],
+      ["timestamp", i64],
+    ]),
+    map: (e: any): DecodedEvent => ({ kind: "config_changed", timestamp: Number(e.timestamp) * 1000 }),
+  },
 ];
 
 const PROGRAM_DATA = "Program data: ";

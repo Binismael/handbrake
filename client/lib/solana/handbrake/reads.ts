@@ -1,9 +1,10 @@
 import { address, getBase64Encoder, signature as toSignature, type Address } from "@solana/kit";
 import { getRpc, type ClusterId } from "../network";
-import type { ActivityItem, PendingWithdrawal, Vault } from "../types";
+import type { ActivityItem, PendingConfigChange, PendingWithdrawal, Vault } from "../types";
 import { decodeEventsFromLogs } from "./events";
 import {
   ACCOUNT,
+  configChangeDecoder,
   hasDiscriminator,
   toBase58,
   vaultDecoder,
@@ -72,6 +73,20 @@ export async function fetchVault(cluster: ClusterId, vaultAddress: Address) {
   if (!raw || !hasDiscriminator(raw.data, ACCOUNT.vault)) return null;
   const vault = await toVault(cluster, vaultAddress, raw.lamports, raw.data);
   return { vault, withdrawalCount: vaultDecoder.decode(raw.data).withdrawalCount };
+}
+
+export async function fetchConfigChange(cluster: ClusterId, key: Address): Promise<PendingConfigChange | null> {
+  const raw = await fetchRawAccount(cluster, key);
+  if (!raw || !hasDiscriminator(raw.data, ACCOUNT.configChange)) return null;
+  const c = configChangeDecoder.decode(raw.data);
+  return {
+    vault: c.vault,
+    newGuardian: c.newGuardian,
+    newDelaySeconds: Number(c.newDelaySeconds),
+    proposedAt: Number(c.proposedAt) * 1000,
+    effectiveAt: Number(c.effectiveAt) * 1000,
+    source: "chain",
+  };
 }
 
 export async function fetchWithdrawal(cluster: ClusterId, withdrawalAddress: string) {

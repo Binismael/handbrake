@@ -3,15 +3,19 @@ import type { HandbrakeAdapter } from "./adapter";
 import { ProgramNotDeployedError, WalletRequiredError } from "./errors";
 import { MAX_DELAY_SECONDS, MIN_DELAY_SECONDS } from "./format";
 import {
+  applyConfigChangeIx,
+  cancelConfigChangeIx,
   cancelWithdrawalIx,
   createVaultIx,
   depositIx,
   executeWithdrawalIx,
+  proposeConfigChangeIx,
   requestWithdrawalIx,
 } from "./handbrake/instructions";
-import { findVaultAddress, findWithdrawalAddress } from "./handbrake/layout";
+import { findConfigChangeAddress, findVaultAddress, findWithdrawalAddress } from "./handbrake/layout";
 import {
   fetchActivity,
+  fetchConfigChange,
   fetchVault,
   fetchVaultsForGuardian,
   fetchWithdrawal,
@@ -125,5 +129,54 @@ export const onchainAdapter: HandbrakeAdapter = {
       destination: address(w.destination),
     });
     return chain(await sendInstructions(ctx, [ix], "execute_withdrawal"));
+  },
+
+  async getConfigChange(ctx, vault) {
+    const program = programFor(ctx);
+    return fetchConfigChange(ctx.cluster, await findConfigChangeAddress(program, address(vault)));
+  },
+
+  async proposeConfigChange(ctx, { vault, newGuardian, newDelaySeconds }) {
+    const program = programFor(ctx);
+    const owner = requireWallet(ctx);
+    const guardian = requireAddress(newGuardian, "Guardian");
+    if (guardian === owner) throw new Error("Guardian must be a different wallet from the owner.");
+    if (newDelaySeconds < MIN_DELAY_SECONDS || newDelaySeconds > MAX_DELAY_SECONDS)
+      throw new Error("Delay must be between 1 hour and 30 days.");
+    const vaultAddress = address(vault);
+    const configChange = await findConfigChangeAddress(program, vaultAddress);
+    const ix = proposeConfigChangeIx(
+      program,
+      { owner, vault: vaultAddress, configChange },
+      { newGuardian: guardian, newDelaySeconds },
+    );
+    return chain(await sendInstructions(ctx, [ix], "propose_config_change"));
+  },
+
+  async cancelConfigChange(ctx, { vault }) {
+    const program = programFor(ctx);
+    const authority = requireWallet(ctx);
+    const vaultAddress = address(vault);
+    const found = await fetchVault(ctx.cluster, vaultAddress);
+    if (!found) throw new Error("Vault not found on-chain.");
+    const ix = cancelConfigChangeIx(program, {
+      authority,
+      owner: address(found.vault.owner),
+      vault: vaultAddress,
+      configChange: await findConfigChangeAddress(program, vaultAddress),
+    });
+    return chain(await sendInstructions(ctx, [ix], "cancel_config_change"));
+  },
+
+  async applyConfigChange(ctx, { vault }) {
+    const program = programFor(ctx);
+    const owner = requireWallet(ctx);
+    const vaultAddress = address(vault);
+    const ix = applyConfigChangeIx(program, {
+      owner,
+      vault: vaultAddress,
+      configChange: await findConfigChangeAddress(program, vaultAddress),
+    });
+    return chain(await sendInstructions(ctx, [ix], "apply_config_change"));
   },
 };

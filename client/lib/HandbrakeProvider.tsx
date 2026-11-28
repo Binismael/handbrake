@@ -1,6 +1,4 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -12,26 +10,12 @@ import {
   onchainAdapter,
   SELECTABLE_CLUSTERS,
   type ClusterId,
-  type HandbrakeAdapter,
-  type RequestContext,
   type VaultRole,
 } from "@/lib/solana";
-import { useWallet } from "@/lib/wallet/WalletProvider";
+import { useWallet } from "@/lib/wallet/wallet-context";
+import { HandbrakeContext, type HandbrakeContextValue } from "@/lib/handbrake-context";
 import { createTransactionSigner } from "@/lib/wallet/transaction-signer";
 
-interface HandbrakeContextValue {
-  cluster: ClusterId;
-  setCluster: (c: ClusterId) => void;
-  devMode: boolean;
-  setDevMode: (on: boolean) => void;
-  adapter: HandbrakeAdapter;
-  ctx: RequestContext;
-  /** Development-only: which side of the vault the interface is previewed as. */
-  devRole: Exclude<VaultRole, "none">;
-  setDevRole: (r: Exclude<VaultRole, "none">) => void;
-}
-
-const HandbrakeContext = createContext<HandbrakeContextValue | null>(null);
 const CLUSTER_KEY = "handbrake.cluster";
 const DEV_KEY = "handbrake.devMode";
 
@@ -78,10 +62,4 @@ export function HandbrakeProvider({ children }: { children: ReactNode }) {
       {children}
     </HandbrakeContext.Provider>
   );
-}
-
-export function useHandbrake() {
-  const ctx = useContext(HandbrakeContext);
-  if (!ctx) throw new Error("useHandbrake must be used inside HandbrakeProvider");
-  return ctx;
 }

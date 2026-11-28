@@ -15,7 +15,7 @@ import { CreateVaultForm } from "@/components/vault/CreateVaultForm";
 import { VaultConfigPanel } from "@/components/vault/VaultConfigPanel";
 import { VaultLabelInline } from "@/components/vault/VaultLabelInline";
 import { useHandbrake } from "@/lib/handbrake-context";
-import { useWallet } from "@/lib/wallet/WalletProvider";
+import { useWallet } from "@/lib/wallet/wallet-context";
 import { useNow } from "@/hooks/use-now";
 import { useVaultOverview } from "@/hooks/use-vault";
 import { formatSol } from "@/lib/solana";
@@ -35,7 +35,7 @@ export default function VaultPage() {
 
     return (
       <div className="flex flex-col gap-6">
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <Panel className="lg:col-span-2" bodyClassName="flex flex-col gap-6 p-6">
             <VaultBalance vault={vault} />
             <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">

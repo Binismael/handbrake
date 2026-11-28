@@ -14,15 +14,20 @@ interface SecurityCheck {
 
 export type SecurityLevel = "protected" | "attention" | "inactive";
 
-export function getSecurityChecks(
+function getSecurityChecks(
   vault: Vault | null | undefined,
   programLive: boolean,
 ): { level: SecurityLevel; checks: SecurityCheck[] } {
   const checks: SecurityCheck[] = [
     {
       label: "HandBrake program",
-      detail: programLive ? "Enforcing on-chain" : "Not deployed yet",
-      state: programLive ? "ok" : "warn",
+      detail:
+        vault?.source === "development"
+          ? "Sample data"
+          : programLive
+            ? "Enforcing on-chain"
+            : "Not deployed yet",
+      state: programLive && vault?.source !== "development" ? "ok" : "warn",
     },
     {
       label: "Vault",

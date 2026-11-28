@@ -10,6 +10,7 @@ import { TransactionStatus } from "@/components/handbrake/TransactionStatus";
 import type { VaultOverview } from "@/components/handbrake/VaultGate";
 import { fieldClass } from "@/components/settings/fields";
 import { useHandbrake } from "@/lib/handbrake-context";
+import { FeeBalanceNotice } from "@/components/handbrake/FeeBalanceNotice";
 import { useVaultAction } from "@/hooks/use-vault";
 import { describeDelayLong, formatSol, parseSolInput, shortAddress } from "@/lib/solana";
 import { cn } from "@/lib/utils";
@@ -122,6 +123,8 @@ export function WithdrawForm({ overview }: { overview: VaultOverview }) {
           { label: "Locked after request", value: `${formatSol(overview.lockedLamports + (amount ?? 0n))} SOL`, tone: "text-hold" },
         ]}
       />
+
+      <FeeBalanceNotice />
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {request.phase !== "idle" ? (

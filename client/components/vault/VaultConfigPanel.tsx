@@ -1,6 +1,11 @@
 import { useState } from "react";
-import { Check, Copy, ExternalLink } from "lucide-react";
+import { Check, Copy, ExternalLink, Settings2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/handbrake/Panel";
+import { useConfigChange, useVaultRole } from "@/hooks/use-vault";
+import { useNow } from "@/hooks/use-now";
+import { ConfigChangeDialog } from "./ConfigChangeDialog";
+import { PendingConfigChangeCard } from "./PendingConfigChangeCard";
 import { DevDataBadge } from "@/components/handbrake/DevDataBadge";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { describeDelay, explorerUrl, shortAddress, type Vault } from "@/lib/solana";
@@ -71,10 +76,37 @@ export function VaultConfigPanel({ vault }: { vault: Vault }) {
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-[12.5px] leading-relaxed text-subtle">
-        Guardian replacement and delay changes will be time-locked on-chain, so a compromised owner
-        cannot weaken protection instantly.
-      </p>
+      <ConfigChangeSection vault={vault} />
     </Panel>
+  );
+}
+
+function ConfigChangeSection({ vault }: { vault: Vault }) {
+  const role = useVaultRole(vault);
+  const now = useNow();
+  const change = useConfigChange(vault.address);
+  const [open, setOpen] = useState(false);
+
+  if (change.data) {
+    return (
+      <div className="mt-5">
+        <PendingConfigChangeCard vault={vault} change={change.data} role={role} now={now} />
+      </div>
+    );
+  }
+  return (
+    <div className="mt-5 flex flex-col items-start gap-3 border-t border-border pt-4">
+      <p className="text-[12.5px] leading-relaxed text-subtle">
+        Guardian and delay changes wait out the current delay, so a stolen owner key cannot weaken
+        protection instantly.
+      </p>
+      {role === "owner" && (
+        <Button size="sm" variant="outline" onClick={() => setOpen(true)} disabled={change.isLoading}>
+          <Settings2 />
+          Change settings
+        </Button>
+      )}
+      <ConfigChangeDialog vault={vault} open={open} onOpenChange={setOpen} />
+    </div>
   );
 }

@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-brake text-obsidian hover:bg-brake/90",
-        destructive: "bg-danger text-bone hover:bg-danger/90",
+        destructive: "bg-danger text-obsidian hover:bg-danger/90",
         outline:
           "border border-input bg-transparent text-bone hover:bg-graphite hover:border-bone/20",
         secondary: "bg-graphite text-bone hover:bg-graphite/70",

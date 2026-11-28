@@ -9,31 +9,17 @@ import {
   type StandardEventsFeature,
 } from "@wallet-standard/features";
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
+import { WalletContext, type WalletContextValue, type WalletStatus } from "./wallet-context";
 
-export type WalletStatus = "disconnected" | "connecting" | "connected";
 
-interface WalletContextValue {
-  wallets: readonly Wallet[];
-  wallet: Wallet | null;
-  account: WalletAccount | null;
-  address: string | null;
-  status: WalletStatus;
-  /** False while a remembered wallet is being silently reconnected on load. */
-  ready: boolean;
-  connect: (wallet: Wallet) => Promise<void>;
-  disconnect: () => Promise<void>;
-}
 
-const WalletContext = createContext<WalletContextValue | null>(null);
 const STORAGE_KEY = "handbrake.wallet";
 const RESTORE_TIMEOUT_MS = 2000;
 
@@ -147,10 +133,4 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   return (
     <WalletContext.Provider value={value}>{children}</WalletContext.Provider>
   );
-}
-
-export function useWallet() {
-  const ctx = useContext(WalletContext);
-  if (!ctx) throw new Error("useWallet must be used inside WalletProvider");
-  return ctx;
 }
