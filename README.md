@@ -16,6 +16,8 @@ A stolen key no longer means stolen funds.
 ![Network](https://img.shields.io/badge/network-Solana%20devnet-9945FF)
 ![Anchor](https://img.shields.io/badge/Anchor-1.2.2-blue)
 ![Status](https://img.shields.io/badge/audit-not%20audited-orange)
+![Tests](https://img.shields.io/badge/program%20tests-11%20passing-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 </div>
 
@@ -40,6 +42,7 @@ A stolen key no longer means stolen funds.
 - [Deployment](#deployment)
 - [Project structure](#project-structure)
 - [Limitations and roadmap](#limitations-and-roadmap)
+- [License](#license)
 
 ---
 
@@ -115,6 +118,9 @@ The scenario Handbrake is built to win:
 | 14:09:45 | Program | All three requests cancelled in one transaction. 48.25 SOL safe. |
 
 With email alerts on, the guardian and the owner are both notified within about a minute of the first request.
+
+> [!NOTE]
+> The program enforces a minimum delay of one hour, so a live demo shows requests and cancellation. Execution after the delay is covered by the program tests (`owner_withdraws_only_after_delay`, `execution_pays_only_the_requested_destination`), which advance the on-chain clock.
 
 ---
 
@@ -427,7 +433,29 @@ VITE_HANDBRAKE_PROGRAM_ID=5gSBKHzpVHRLgAHE8pDTjozPhug27RnNyxAbkZmPAz4
 
 ## Testing
 
-Handbrake is tested at four levels:
+Handbrake is tested at four levels.
+
+### Program test results
+
+All 11 program tests pass (`cargo test` in `anchor/programs/handbrake`):
+
+![cargo test: 11 passed, 0 failed](docs/cargo-test.png)
+
+| Test | Verifies |
+|---|---|
+| `creates_vault_with_fixed_config` | A vault stores its owner, guardian and delay. A second vault for the same owner fails, so the guardian cannot be replaced. |
+| `rejects_invalid_vault_config` | Guardian equal to owner, and delays outside 1 hour to 30 days, are rejected. |
+| `deposit_moves_sol_into_vault` | Deposits move lamports into the vault account. |
+| `rejects_zero_and_self_destination` | Zero amounts and the vault as its own destination are rejected. |
+| `pending_requests_cannot_overcommit_balance` | Pending requests reserve funds, so total requests can never exceed the balance. |
+| `owner_withdraws_only_after_delay` | Execution fails before `unlocks_at` and succeeds after. |
+| `execution_pays_only_the_requested_destination` | Funds can only go to the destination recorded in the request. |
+| `stolen_owner_key_is_stopped_by_guardian` | A request made with the owner key is cancelled by the guardian and the funds stay. |
+| `owner_may_cancel_own_request` | The owner can cancel their own pending request. |
+| `cancellation_window_closes_at_unlock` | Nobody can cancel once the delay has elapsed. |
+| `outsiders_cannot_cancel_execute_or_request` | Outsiders cannot cancel, execute or request. The guardian cannot execute or request either. |
+
+### Test layers
 
 | Layer | What it covers | Command |
 |---|---|---|
@@ -525,6 +553,12 @@ handbrake/
 - Closing resolved request accounts to refund rent.
 - Multiple guardians with an M-of-N cancel threshold.
 - More alert channels (push notifications, Telegram).
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ---
 
