@@ -67,7 +67,7 @@ function Hero() {
             Pull the brake before a hacker drives off with your SOL.
           </h1>
           <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
-            Handbrake is a protected SOL vault. Every withdrawal waits out an
+            HandBrake is a protected SOL vault. Every withdrawal waits out an
             enforced delay, and a separate guardian wallet can cancel it before
             a single lamport leaves.
           </p>
@@ -303,7 +303,7 @@ function HowSection() {
           label="02 · How it works"
           title="Every withdrawal waits. Every wait has a witness."
         >
-          Handbrake puts an enforced delay between asking for your SOL and
+          HandBrake puts an enforced delay between asking for your SOL and
           receiving it. That window is where a stolen key stops being a stolen
           vault.
         </SectionIntro>
@@ -349,9 +349,9 @@ function HowSection() {
 
 type Perm = "yes" | "no";
 const PERMISSIONS: { action: string; owner: Perm; guardian: Perm }[] = [
-  { action: "Deposit SOL", owner: "yes", guardian: "no" },
+  { action: "Deposit SOL (anyone can)", owner: "yes", guardian: "yes" },
   { action: "Request a withdrawal", owner: "yes", guardian: "no" },
-  { action: "Cancel pending withdrawals, one or all", owner: "no", guardian: "yes" },
+  { action: "Cancel pending withdrawals, one or all", owner: "yes", guardian: "yes" },
   { action: "Execute after the delay", owner: "yes", guardian: "no" },
   { action: "Change the guardian or delay", owner: "no", guardian: "no" },
   { action: "Move SOL immediately", owner: "no", guardian: "no" },
@@ -510,7 +510,7 @@ function ScenarioSection() {
           title="What happens when your key leaks."
         >
           The attacker has everything the owner has. It still is not enough.
-          Here is the sequence the Handbrake program is being designed to
+          Here is the sequence the HandBrake program is being designed to
           enforce.
         </SectionIntro>
         <div className="mt-14 overflow-hidden rounded-xl border border-border bg-surface">
@@ -557,7 +557,7 @@ const STATUS: { item: string; state: "done" | "progress" | "todo" }[] = [
   { item: "Wallet connection (Wallet Standard)", state: "done" },
   { item: "Anchor vault program on devnet", state: "done" },
   { item: "Owner, attacker, guardian test run", state: "done" },
-  { item: "Email alerts for guardians", state: "done" },
+  { item: "Email alerts for guardians", state: "todo" },
   { item: "Independent security audit", state: "todo" },
 ];
 
