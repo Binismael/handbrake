@@ -5,16 +5,11 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Panel } from "@/components/handbrake/Panel";
 import { EmptyState } from "@/components/handbrake/EmptyState";
-import {
-  useAlertChannel,
-  useDisconnectTelegram,
-  useTelegramLink,
-  useTestAlert,
-  useUpdateAlertPrefs,
-} from "@/hooks/use-alerts";
+import { useAlertChannel, useDisconnectAlerts, useTestAlert, useUpdateAlertPrefs } from "@/hooks/use-alerts";
 import { useSession } from "@/lib/supabase/session-context";
 import { notify } from "@/lib/notify";
 import type { AlertChannel } from "@/lib/supabase/types";
+import { CheckInbox, EmailAlertForm } from "./EmailAlertForm";
 
 export function AlertsCard() {
   const { status } = useSession();
@@ -25,7 +20,7 @@ export function AlertsCard() {
           className="py-6"
           icon={Lock}
           title="Sign in to get alerts"
-          description="Get a Telegram message the moment a withdrawal or settings change is requested on a vault you own or guard."
+          description="Get an email the moment a withdrawal or settings change is requested on a vault you own or guard."
         />
       </Panel>
     );
@@ -34,73 +29,60 @@ export function AlertsCard() {
 }
 
 function SignedInAlerts() {
-  const [waiting, setWaiting] = useState(false);
-  const channel = useAlertChannel(waiting);
-  const link = useTelegramLink();
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const channel = useAlertChannel(pendingEmail !== null);
 
   useEffect(() => {
-    if (!waiting) return;
-    if (channel.data) {
-      setWaiting(false);
-      notify.success("Telegram connected", "Alerts will arrive in your chat with the HandBrake bot.");
-      return;
+    if (pendingEmail && channel.data?.email === pendingEmail.toLowerCase()) {
+      setPendingEmail(null);
+      setEditing(false);
+      notify.success("Email confirmed", `Alerts will go to ${channel.data.email}.`);
     }
-    const id = setTimeout(() => setWaiting(false), 3 * 60 * 1000);
-    return () => clearTimeout(id);
-  }, [waiting, channel.data]);
+  }, [pendingEmail, channel.data]);
 
-  const connect = () => {
-    // Open synchronously so the browser doesn't treat it as an unrequested pop-up.
-    const tab = window.open("", "_blank");
-    link.mutate(undefined, {
-      onSuccess: ({ url }) => {
-        if (tab) tab.location.href = url;
-        else window.location.href = url;
-        setWaiting(true);
-      },
-      onError: (err) => {
-        tab?.close();
-        notify.error("Could not connect Telegram", err.message);
-      },
-    });
+  const sent = (email: string) => {
+    setPendingEmail(email);
+    setEditing(false);
+  };
+  const changeEmail = () => {
+    setPendingEmail(null);
+    setEditing(true);
   };
 
-  return (
-    <Panel title="Alerts">
-      {channel.isLoading ? (
-        <Skeleton className="h-24 rounded-lg bg-obsidian" />
-      ) : channel.data ? (
-        <LinkedChannel channel={channel.data} />
-      ) : (
-        <div className="flex flex-col gap-4">
+  let body;
+  if (channel.isLoading) body = <Skeleton className="h-24 rounded-lg bg-obsidian" />;
+  else if (pendingEmail) body = <CheckInbox email={pendingEmail} onChange={changeEmail} />;
+  else if (channel.data && !editing) body = <LinkedChannel channel={channel.data} onChangeEmail={() => setEditing(true)} />;
+  else
+    body = (
+      <div className="flex flex-col gap-4">
+        {!channel.data && (
           <div className="flex gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-obsidian/60 text-brake">
               <BellRing className="size-4" />
             </span>
             <p className="text-[13.5px] leading-relaxed text-muted-foreground">
-              A guardian can only stop withdrawals they know about. Connect Telegram to get a message
-              as soon as a withdrawal or settings change is requested, as owner or guardian.
+              A guardian can only stop withdrawals they know about. Add your email to hear about every
+              withdrawal or settings change as soon as it's requested, as owner or guardian.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={connect} disabled={link.isPending || waiting}>
-              {link.isPending || waiting ? <Loader2 className="animate-spin" /> : <Send />}
-              {waiting ? "Waiting for Telegram…" : "Connect Telegram"}
-            </Button>
-            {waiting && (
-              <p className="text-[12.5px] text-subtle">Press Start in the Telegram chat that just opened.</p>
-            )}
-          </div>
-        </div>
-      )}
-    </Panel>
-  );
+        )}
+        <EmailAlertForm
+          initialEmail={channel.data?.email}
+          onSent={sent}
+          onCancel={channel.data ? () => setEditing(false) : undefined}
+        />
+      </div>
+    );
+
+  return <Panel title="Alerts">{body}</Panel>;
 }
 
-function LinkedChannel({ channel }: { channel: AlertChannel }) {
+function LinkedChannel({ channel, onChangeEmail }: { channel: AlertChannel; onChangeEmail: () => void }) {
   const prefs = useUpdateAlertPrefs();
   const test = useTestAlert();
-  const disconnect = useDisconnectTelegram();
+  const disconnect = useDisconnectAlerts();
 
   const toggle = (key: "notify_as_owner" | "notify_as_guardian", value: boolean) =>
     prefs.mutate({ [key]: value }, { onError: (e) => notify.error("Could not save", (e as Error).message) });
@@ -108,13 +90,7 @@ function LinkedChannel({ channel }: { channel: AlertChannel }) {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-[13.5px] text-muted-foreground">
-        Connected to Telegram
-        {channel.telegram_username && (
-          <>
-            {" "}as <span className="font-mono text-bone">@{channel.telegram_username}</span>
-          </>
-        )}
-        .
+        Alerts go to <span className="break-all text-bone">{channel.email}</span>.
       </p>
       <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
         {(
@@ -139,7 +115,7 @@ function LinkedChannel({ channel }: { channel: AlertChannel }) {
           disabled={test.isPending}
           onClick={() =>
             test.mutate(undefined, {
-              onSuccess: () => notify.success("Test alert sent", "Check your Telegram chat."),
+              onSuccess: () => notify.success("Test alert sent", `Check ${channel.email}.`),
               onError: (e) => notify.error("Test alert failed", e.message),
             })
           }
@@ -147,13 +123,16 @@ function LinkedChannel({ channel }: { channel: AlertChannel }) {
           {test.isPending ? <Loader2 className="animate-spin" /> : <Send />}
           Send test alert
         </Button>
+        <Button size="sm" variant="ghost" onClick={onChangeEmail}>
+          Change email
+        </Button>
         <Button
           size="sm"
           variant="ghost"
           disabled={disconnect.isPending}
-          onClick={() => disconnect.mutate(undefined, { onSuccess: () => notify.info("Telegram disconnected") })}
+          onClick={() => disconnect.mutate(undefined, { onSuccess: () => notify.info("Email alerts turned off") })}
         >
-          Disconnect
+          Turn off
         </Button>
       </div>
     </div>

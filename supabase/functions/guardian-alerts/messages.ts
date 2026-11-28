@@ -1,15 +1,9 @@
-import { escapeHtml } from "../_shared/telegram.ts";
+import type { EmailContent } from "../_shared/email.ts";
 import { CLUSTER, type PendingConfigChangeInfo, type PendingWithdrawalInfo, type VaultInfo } from "./solana.ts";
 
 export type Role = "owner" | "guardian";
 
-export interface AlertMessage {
-  text: string;
-  button: { text: string; url: string };
-}
-
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
-const code = (a: string) => `<code>${escapeHtml(short(a))}</code>`;
 
 function sol(lamports: bigint) {
   const whole = lamports / 1_000_000_000n;
@@ -32,22 +26,26 @@ function delayLabel(s: number) {
   return `${Math.round(s / 60)}m`;
 }
 
-const network = CLUSTER === "mainnet-beta" ? "" : ` · ${CLUSTER}`;
+const network = CLUSTER === "mainnet-beta" ? "" : ` (${CLUSTER})`;
 
-export function withdrawalAlert(w: PendingWithdrawalInfo, role: Role, appUrl: string): AlertMessage {
-  const header = `<b>HandBrake: withdrawal requested${network}</b>`;
-  const details = [
-    `Vault: ${code(w.vault)}`,
-    `Amount: <b>${sol(w.amount)} SOL</b>`,
-    `To: ${code(w.destination)}`,
-    `Unlocks in: ${timeLeft(w.unlocksAt)}`,
-  ].join("\n");
-  const advice =
-    role === "guardian"
-      ? "You are the guardian. If the owner did not make this request, cancel it before it unlocks."
-      : "If you did not request this, your wallet key may be compromised. Ask your guardian to cancel it now.";
+export function withdrawalAlert(w: PendingWithdrawalInfo, role: Role, appUrl: string): EmailContent {
+  const amount = `${sol(w.amount)} SOL`;
   return {
-    text: `${header}\n\n${details}\n\n${advice}`,
+    subject:
+      role === "guardian"
+        ? `Action may be needed: ${amount} withdrawal requested${network}`
+        : `Withdrawal requested from your vault: ${amount}${network}`,
+    heading: "A withdrawal was requested",
+    rows: [
+      ["Vault", short(w.vault)],
+      ["Amount", amount],
+      ["To", w.destination],
+      ["Unlocks in", timeLeft(w.unlocksAt)],
+    ],
+    note:
+      role === "guardian"
+        ? "You are the guardian. If the owner did not make this request, cancel it before it unlocks."
+        : "If you did not request this, your wallet key may be compromised. Ask your guardian to cancel it now.",
     button:
       role === "guardian"
         ? { text: "Review and cancel", url: `${appUrl}/app/guardian` }
@@ -60,18 +58,23 @@ export function configChangeAlert(
   vault: VaultInfo,
   role: Role,
   appUrl: string,
-): AlertMessage {
-  const lines = [`Vault: ${code(c.vault)}`];
-  if (c.newGuardian !== vault.guardian) lines.push(`Guardian: ${code(vault.guardian)} → ${code(c.newGuardian)}`);
+): EmailContent {
+  const rows: [string, string][] = [["Vault", short(c.vault)]];
+  if (c.newGuardian !== vault.guardian) rows.push(["Guardian", `${short(vault.guardian)} → ${c.newGuardian}`]);
   if (c.newDelaySeconds !== vault.delaySeconds)
-    lines.push(`Delay: ${delayLabel(vault.delaySeconds)} → ${delayLabel(c.newDelaySeconds)}`);
-  lines.push(`Takes effect in: ${timeLeft(c.effectiveAt)}`);
-  const advice =
-    role === "guardian"
-      ? "You are the guardian. If the owner did not agree to this, block it before the timer ends."
-      : "If you did not propose this, your wallet key may be compromised. Ask your guardian to block it now.";
+    rows.push(["Delay", `${delayLabel(vault.delaySeconds)} → ${delayLabel(c.newDelaySeconds)}`]);
+  rows.push(["Takes effect in", timeLeft(c.effectiveAt)]);
   return {
-    text: `<b>HandBrake: settings change proposed${network}</b>\n\n${lines.join("\n")}\n\n${advice}`,
+    subject:
+      role === "guardian"
+        ? `Action may be needed: vault settings change proposed${network}`
+        : `Settings change proposed on your vault${network}`,
+    heading: "A vault settings change was proposed",
+    rows,
+    note:
+      role === "guardian"
+        ? "You are the guardian. If the owner did not agree to this, block it before the timer ends."
+        : "If you did not propose this, your wallet key may be compromised. Ask your guardian to block it now.",
     button:
       role === "guardian"
         ? { text: "Review and block", url: `${appUrl}/app/guardian` }

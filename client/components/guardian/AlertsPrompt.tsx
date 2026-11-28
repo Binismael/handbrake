@@ -14,7 +14,7 @@ export function AlertsPrompt() {
     return (
       <Panel bodyClassName="flex items-center gap-3 px-5 py-4">
         <CheckCircle2 className="size-4 shrink-0 text-brake" />
-        <p className="text-[13px] text-muted-foreground">Telegram alerts are on for vaults you guard.</p>
+        <p className="text-[13px] text-muted-foreground">Email alerts are on for vaults you guard.</p>
       </Panel>
     );
   }
@@ -23,7 +23,7 @@ export function AlertsPrompt() {
       <div className="flex gap-3">
         <BellRing className="mt-0.5 size-4 shrink-0 text-hold" />
         <p className="text-[13px] leading-relaxed text-muted-foreground">
-          You only have until the timer ends to cancel. Turn on Telegram alerts so you hear about
+          You only have until the timer ends to cancel. Turn on email alerts so you hear about
           requests right away.
         </p>
       </div>

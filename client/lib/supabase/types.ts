@@ -15,12 +15,10 @@ export type Database = {
     Tables: {
       alert_channels: {
         Row: {
-          app_url: string;
+          email: string;
           linked_at: string;
           notify_as_guardian: boolean;
           notify_as_owner: boolean;
-          telegram_chat_id: number;
-          telegram_username: string | null;
           user_id: string;
         };
         Insert: never;

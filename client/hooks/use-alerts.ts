@@ -9,10 +9,14 @@ function db() {
 }
 
 const FUNCTION_ERRORS: Record<string, string> = {
-  telegram_not_configured: "Telegram alerts aren't set up on the server yet.",
-  not_linked: "Connect Telegram first.",
+  email_not_configured: "Email alerts aren't set up on the server yet.",
+  not_linked: "Add your email first.",
   unauthorized: "Sign in again to continue.",
-  invalid_app_url: "Alerts need the app to run on an https address.",
+  invalid_email: "That doesn't look like a valid email address.",
+  resend_cooldown: "Please wait a minute before requesting another link.",
+  too_many_requests: "Too many links requested. Try again in an hour.",
+  send_failed: "The email couldn't be sent. Check the address and try again.",
+  invalid_or_expired: "This link is invalid or has expired. Request a new one from Settings.",
 };
 
 async function invoke<T>(name: string, body: Record<string, unknown>): Promise<T> {
@@ -30,7 +34,7 @@ export function useAlertChannel(poll = false) {
   return useQuery({
     queryKey: ["alert-channel", userId],
     enabled: !!userId,
-    refetchInterval: poll ? 3000 : false,
+    refetchInterval: poll ? 5000 : false,
     queryFn: async (): Promise<AlertChannel | null> => {
       const { data, error } = await db().from("alert_channels").select("*").eq("user_id", userId!).maybeSingle();
       if (error) throw error;
@@ -39,15 +43,20 @@ export function useAlertChannel(poll = false) {
   });
 }
 
-export function useTelegramLink() {
+export function useSendVerification() {
+  return useMutation({ mutationFn: (email: string) => invoke<{ ok: true }>("email-link", { email }) });
+}
+
+export function useVerifyEmail() {
+  const qc = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      invoke<{ url: string; botUsername: string }>("telegram-link", { appUrl: window.location.origin }),
+    mutationFn: (token: string) => invoke<{ email: string }>("email-verify", { token }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["alert-channel"] }),
   });
 }
 
 export function useTestAlert() {
-  return useMutation({ mutationFn: () => invoke<{ ok: true }>("telegram-link", { action: "test" }) });
+  return useMutation({ mutationFn: () => invoke<{ ok: true }>("email-link", { action: "test" }) });
 }
 
 export function useUpdateAlertPrefs() {
@@ -68,7 +77,7 @@ export function useUpdateAlertPrefs() {
   });
 }
 
-export function useDisconnectTelegram() {
+export function useDisconnectAlerts() {
   const { session } = useSession();
   const qc = useQueryClient();
   return useMutation({

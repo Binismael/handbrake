@@ -16,6 +16,7 @@ import Pending from "./pages/app/Pending";
 import Guardian from "./pages/app/Guardian";
 import Activity from "./pages/app/Activity";
 import NotFound from "./pages/NotFound";
+import VerifyEmail from "./pages/VerifyEmail";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false } },
@@ -43,6 +44,7 @@ const App = () => (
                 <Route path="guardian" element={<Guardian />} />
                 <Route path="activity" element={<Activity />} />
               </Route>
+              <Route path="/verify-email" element={<VerifyEmail />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

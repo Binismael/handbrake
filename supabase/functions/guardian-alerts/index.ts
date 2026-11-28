@@ -1,6 +1,6 @@
 import { adminClient, corsHeaders, json } from "../_shared/http.ts";
-import { telegramConfigured, tg } from "../_shared/telegram.ts";
-import { configChangeAlert, withdrawalAlert, type AlertMessage, type Role } from "./messages.ts";
+import { APP_URL, emailConfigured, sendEmail, type EmailContent } from "../_shared/email.ts";
+import { configChangeAlert, withdrawalAlert, type Role } from "./messages.ts";
 import { pendingConfigChanges, pendingWithdrawals, vaults } from "./solana.ts";
 
 // Idempotent: safe to call from cron and from clients. Each event alerts each recipient once.
@@ -8,12 +8,12 @@ import { pendingConfigChanges, pendingWithdrawals, vaults } from "./solana.ts";
 interface Candidate {
   eventKey: string;
   wallets: { wallet: string; role: Role }[];
-  build: (role: Role, appUrl: string) => AlertMessage;
+  build: (role: Role, appUrl: string) => EmailContent;
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (!telegramConfigured()) return json({ error: "telegram_not_configured" }, 503);
+  if (!emailConfigured()) return json({ error: "email_not_configured" }, 503);
 
   const now = Date.now();
   const [withdrawals, changes] = await Promise.all([pendingWithdrawals(), pendingConfigChanges()]);
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 
   const { data: channels } = await admin
     .from("alert_channels")
-    .select("user_id, telegram_chat_id, app_url, notify_as_owner, notify_as_guardian")
+    .select("user_id, email, notify_as_owner, notify_as_guardian")
     .in("user_id", userIds);
   const channelByUser = new Map((channels ?? []).map((c) => [c.user_id as string, c]));
 
@@ -69,15 +69,8 @@ Deno.serve(async (req) => {
         .insert({ event_key: candidate.eventKey, user_id: userId });
       if (claimError) continue;
 
-      const msg = candidate.build(role, channel.app_url);
       try {
-        await tg("sendMessage", {
-          chat_id: channel.telegram_chat_id,
-          text: msg.text,
-          parse_mode: "HTML",
-          link_preview_options: { is_disabled: true },
-          reply_markup: { inline_keyboard: [[{ text: msg.button.text, url: msg.button.url }]] },
-        });
+        await sendEmail(channel.email, candidate.build(role, APP_URL), `${candidate.eventKey}:${userId}`);
         sent++;
       } catch (err) {
         console.error(err);
