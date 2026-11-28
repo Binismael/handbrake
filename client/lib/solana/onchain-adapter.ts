@@ -3,19 +3,15 @@ import type { HandbrakeAdapter } from "./adapter";
 import { ProgramNotDeployedError, WalletRequiredError } from "./errors";
 import { MAX_DELAY_SECONDS, MIN_DELAY_SECONDS } from "./format";
 import {
-  applyConfigChangeIx,
-  cancelConfigChangeIx,
   cancelWithdrawalIx,
   createVaultIx,
   depositIx,
   executeWithdrawalIx,
-  proposeConfigChangeIx,
   requestWithdrawalIx,
 } from "./handbrake/instructions";
-import { findConfigChangeAddress, findVaultAddress, findWithdrawalAddress } from "./handbrake/layout";
+import { findVaultAddress, findWithdrawalAddress } from "./handbrake/layout";
 import {
   fetchActivity,
-  fetchConfigChange,
   fetchVault,
   fetchVaultsForGuardian,
   fetchWithdrawal,
@@ -29,7 +25,7 @@ import type { ActionResult, RequestContext } from "./types";
 function programFor(ctx: RequestContext) {
   if (!HANDBRAKE_PROGRAM_ID) throw new ProgramNotDeployedError();
   if (ctx.cluster !== HANDBRAKE_CLUSTER) {
-    throw new Error(`HandBrake is deployed on ${CLUSTERS[HANDBRAKE_CLUSTER].label} only. Switch networks to continue.`);
+    throw new Error(`Handbrake is deployed on ${CLUSTERS[HANDBRAKE_CLUSTER].label} only. Switch networks to continue.`);
   }
   return address(HANDBRAKE_PROGRAM_ID);
 }
@@ -45,11 +41,13 @@ function requireAddress(value: string, label: string) {
 }
 
 const chain = (signature: string): ActionResult => ({ source: "chain", signature });
+// Each cancel adds ~46 bytes; ten keeps a transaction well under the 1232-byte limit.
+const CANCELS_PER_TX = 10;
 
 export const onchainAdapter: HandbrakeAdapter = {
   kind: "onchain",
   available: !!HANDBRAKE_PROGRAM_ID,
-  unavailableReason: HANDBRAKE_PROGRAM_ID ? undefined : "HandBrake program not deployed.",
+  unavailableReason: HANDBRAKE_PROGRAM_ID ? undefined : "Handbrake program not deployed.",
 
   async getVaultForOwner(ctx) {
     const program = programFor(ctx);
@@ -118,6 +116,20 @@ export const onchainAdapter: HandbrakeAdapter = {
     return chain(await sendInstructions(ctx, [ix], "cancel_withdrawal"));
   },
 
+  async cancelWithdrawals(ctx, { vault, withdrawalIds }) {
+    const program = programFor(ctx);
+    const authority = requireWallet(ctx);
+    if (withdrawalIds.length === 0) throw new Error("There are no pending withdrawals to cancel.");
+    const ixs = withdrawalIds.map((id) =>
+      cancelWithdrawalIx(program, { authority, vault: address(vault), withdrawal: address(id) }),
+    );
+    let signature = "";
+    for (let i = 0; i < ixs.length; i += CANCELS_PER_TX) {
+      signature = await sendInstructions(ctx, ixs.slice(i, i + CANCELS_PER_TX), "cancel_withdrawal");
+    }
+    return chain(signature);
+  },
+
   async executeWithdrawal(ctx, { vault, withdrawalId }) {
     const program = programFor(ctx);
     const owner = requireWallet(ctx);
@@ -129,54 +141,5 @@ export const onchainAdapter: HandbrakeAdapter = {
       destination: address(w.destination),
     });
     return chain(await sendInstructions(ctx, [ix], "execute_withdrawal"));
-  },
-
-  async getConfigChange(ctx, vault) {
-    const program = programFor(ctx);
-    return fetchConfigChange(ctx.cluster, await findConfigChangeAddress(program, address(vault)));
-  },
-
-  async proposeConfigChange(ctx, { vault, newGuardian, newDelaySeconds }) {
-    const program = programFor(ctx);
-    const owner = requireWallet(ctx);
-    const guardian = requireAddress(newGuardian, "Guardian");
-    if (guardian === owner) throw new Error("Guardian must be a different wallet from the owner.");
-    if (newDelaySeconds < MIN_DELAY_SECONDS || newDelaySeconds > MAX_DELAY_SECONDS)
-      throw new Error("Delay must be between 1 hour and 30 days.");
-    const vaultAddress = address(vault);
-    const configChange = await findConfigChangeAddress(program, vaultAddress);
-    const ix = proposeConfigChangeIx(
-      program,
-      { owner, vault: vaultAddress, configChange },
-      { newGuardian: guardian, newDelaySeconds },
-    );
-    return chain(await sendInstructions(ctx, [ix], "propose_config_change"));
-  },
-
-  async cancelConfigChange(ctx, { vault }) {
-    const program = programFor(ctx);
-    const authority = requireWallet(ctx);
-    const vaultAddress = address(vault);
-    const found = await fetchVault(ctx.cluster, vaultAddress);
-    if (!found) throw new Error("Vault not found on-chain.");
-    const ix = cancelConfigChangeIx(program, {
-      authority,
-      owner: address(found.vault.owner),
-      vault: vaultAddress,
-      configChange: await findConfigChangeAddress(program, vaultAddress),
-    });
-    return chain(await sendInstructions(ctx, [ix], "cancel_config_change"));
-  },
-
-  async applyConfigChange(ctx, { vault }) {
-    const program = programFor(ctx);
-    const owner = requireWallet(ctx);
-    const vaultAddress = address(vault);
-    const ix = applyConfigChangeIx(program, {
-      owner,
-      vault: vaultAddress,
-      configChange: await findConfigChangeAddress(program, vaultAddress),
-    });
-    return chain(await sendInstructions(ctx, [ix], "apply_config_change"));
   },
 };

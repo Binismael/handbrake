@@ -16,7 +16,7 @@ const NEVER = [
 
 export function DataPolicyCard() {
   return (
-    <Panel title="What HandBrake stores">
+    <Panel title="What Handbrake stores">
       <div className="flex flex-col gap-5">
         <ul className="flex flex-col gap-2.5">
           {STORED.map((s) => (
@@ -36,7 +36,7 @@ export function DataPolicyCard() {
           ))}
         </ul>
         <p className="text-[12.5px] leading-relaxed text-subtle">
-          Security state is read from the HandBrake program on Solana. Off-chain data is display
+          Security state is read from the Handbrake program on Solana. Off-chain data is display
           only and can be deleted without affecting your vault.
         </p>
       </div>

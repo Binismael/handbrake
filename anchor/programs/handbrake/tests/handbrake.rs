@@ -5,7 +5,7 @@ use {
         solana_program::{instruction::Instruction, system_program},
         AccountDeserialize, InstructionData, Space, ToAccountMetas,
     },
-    handbrake::{error::HandbrakeError, state::*, CONFIG_CHANGE_SEED, VAULT_SEED, WITHDRAWAL_SEED},
+    handbrake::{error::HandbrakeError, state::*, VAULT_SEED, WITHDRAWAL_SEED},
     litesvm::LiteSVM,
     solana_keypair::Keypair,
     solana_message::{Message, VersionedMessage},
@@ -15,7 +15,6 @@ use {
 
 const SOL: u64 = 1_000_000_000;
 const DELAY: i64 = 24 * 60 * 60;
-const MIN_DELAY: i64 = 60 * 60;
 
 struct Env {
     svm: LiteSVM,
@@ -330,126 +329,4 @@ fn rejects_zero_and_self_destination() {
         send(&mut e.svm, request_ix(&e.owner.pubkey(), e.vault, 0, SOL, e.vault), &e.owner),
         HandbrakeError::InvalidDestination,
     );
-}
-
-fn config_pda(vault: &Pubkey) -> Pubkey {
-    Pubkey::find_program_address(&[CONFIG_CHANGE_SEED, vault.as_ref()], &pid()).0
-}
-
-fn propose_ix(owner: &Pubkey, vault: Pubkey, new_guardian: Pubkey, new_delay_seconds: i64) -> Instruction {
-    Instruction::new_with_bytes(
-        pid(),
-        &handbrake::instruction::ProposeConfigChange { new_guardian, new_delay_seconds }.data(),
-        handbrake::accounts::ProposeConfigChange {
-            owner: *owner,
-            vault,
-            config_change: config_pda(&vault),
-            system_program: system_program::ID,
-        }
-        .to_account_metas(None),
-    )
-}
-
-fn cancel_config_ix(authority: &Pubkey, owner: &Pubkey, vault: Pubkey) -> Instruction {
-    Instruction::new_with_bytes(
-        pid(),
-        &handbrake::instruction::CancelConfigChange {}.data(),
-        handbrake::accounts::CancelConfigChange {
-            authority: *authority,
-            owner: *owner,
-            vault,
-            config_change: config_pda(&vault),
-        }
-        .to_account_metas(None),
-    )
-}
-
-fn apply_config_ix(owner: &Pubkey, vault: Pubkey) -> Instruction {
-    Instruction::new_with_bytes(
-        pid(),
-        &handbrake::instruction::ApplyConfigChange {}.data(),
-        handbrake::accounts::ApplyConfigChange { owner: *owner, vault, config_change: config_pda(&vault) }
-            .to_account_metas(None),
-    )
-}
-
-#[test]
-fn config_change_applies_only_after_current_delay() {
-    let mut e = funded_vault(SOL);
-    let owner = e.owner.pubkey();
-    let new_guardian = Keypair::new().pubkey();
-    send(&mut e.svm, propose_ix(&owner, e.vault, new_guardian, 2 * DELAY), &e.owner).unwrap();
-
-    let c: ConfigChange = read(&e.svm, &config_pda(&e.vault));
-    assert_eq!(c.effective_at, c.proposed_at + DELAY, "waits the current delay, not the new one");
-    assert!(send(&mut e.svm, propose_ix(&owner, e.vault, new_guardian, DELAY), &e.owner).is_err(), "one change at a time");
-
-    warp(&mut e.svm, DELAY - 1);
-    assert_err(send(&mut e.svm, apply_config_ix(&owner, e.vault), &e.owner), HandbrakeError::ConfigChangeNotReady);
-    warp(&mut e.svm, 1);
-    send(&mut e.svm, apply_config_ix(&owner, e.vault), &e.owner).unwrap();
-
-    let v: Vault = read(&e.svm, &e.vault);
-    assert_eq!(v.guardian, new_guardian);
-    assert_eq!(v.delay_seconds, 2 * DELAY);
-    assert!(e.svm.get_account(&config_pda(&e.vault)).map_or(true, |a| a.lamports == 0), "change account closed");
-}
-
-#[test]
-fn stolen_owner_key_cannot_swap_guardian() {
-    let mut e = funded_vault(SOL);
-    let owner = e.owner.pubkey();
-    let thief = e.attacker.pubkey();
-    send(&mut e.svm, propose_ix(&owner, e.vault, thief, MIN_DELAY), &e.owner).unwrap();
-
-    warp(&mut e.svm, 60);
-    send(&mut e.svm, cancel_config_ix(&e.guardian.pubkey(), &owner, e.vault), &e.guardian).unwrap();
-    warp(&mut e.svm, DELAY);
-    assert!(send(&mut e.svm, apply_config_ix(&owner, e.vault), &e.owner).is_err());
-
-    let v: Vault = read(&e.svm, &e.vault);
-    assert_eq!(v.guardian, e.guardian.pubkey());
-    assert_eq!(v.delay_seconds, DELAY);
-}
-
-#[test]
-fn config_change_permissions_and_validation() {
-    let mut e = funded_vault(SOL);
-    let owner = e.owner.pubkey();
-    let g = e.guardian.pubkey();
-    assert_err(send(&mut e.svm, propose_ix(&owner, e.vault, owner, DELAY), &e.owner), HandbrakeError::GuardianIsOwner);
-    assert_err(send(&mut e.svm, propose_ix(&owner, e.vault, g, 30), &e.owner), HandbrakeError::InvalidDelay);
-    assert_err(send(&mut e.svm, propose_ix(&owner, e.vault, g, DELAY), &e.owner), HandbrakeError::NoConfigChange);
-    assert!(send(&mut e.svm, propose_ix(&e.guardian.pubkey(), e.vault, e.attacker.pubkey(), DELAY), &e.guardian).is_err());
-
-    send(&mut e.svm, propose_ix(&owner, e.vault, g, 2 * DELAY), &e.owner).unwrap();
-    assert_err(
-        send(&mut e.svm, cancel_config_ix(&e.attacker.pubkey(), &owner, e.vault), &e.attacker),
-        HandbrakeError::UnauthorizedCanceller,
-    );
-    assert!(send(&mut e.svm, apply_config_ix(&e.attacker.pubkey(), e.vault), &e.attacker).is_err());
-
-    warp(&mut e.svm, DELAY);
-    assert_err(
-        send(&mut e.svm, cancel_config_ix(&g, &owner, e.vault), &e.guardian),
-        HandbrakeError::CancellationWindowClosed,
-    );
-    send(&mut e.svm, cancel_config_ix(&owner, &owner, e.vault), &e.owner).unwrap();
-    send(&mut e.svm, propose_ix(&owner, e.vault, g, 3 * DELAY), &e.owner).unwrap();
-}
-
-#[test]
-fn pending_withdrawals_keep_original_unlock_time() {
-    let mut e = funded_vault(10 * SOL);
-    let owner = e.owner.pubkey();
-    let dest = Keypair::new().pubkey();
-    send(&mut e.svm, request_ix(&owner, e.vault, 0, SOL, dest), &e.owner).unwrap();
-    send(&mut e.svm, propose_ix(&owner, e.vault, e.guardian.pubkey(), MIN_DELAY), &e.owner).unwrap();
-    warp(&mut e.svm, DELAY);
-    send(&mut e.svm, apply_config_ix(&owner, e.vault), &e.owner).unwrap();
-
-    send(&mut e.svm, request_ix(&owner, e.vault, 1, SOL, dest), &e.owner).unwrap();
-    let w: Withdrawal = read(&e.svm, &withdrawal_pda(&e.vault, 1));
-    assert_eq!(w.unlocks_at - w.requested_at, MIN_DELAY, "new requests use the new delay");
-    send(&mut e.svm, execute_ix(&owner, e.vault, 0, dest), &e.owner).unwrap();
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { FlaskConical, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -11,7 +11,6 @@ import { WalletButton } from "./WalletButton";
 import { NetworkSelect } from "./NetworkSelect";
 import { DevModeToggle } from "./DevModeToggle";
 import { MonoLabel } from "./Label";
-import { ProfileSync } from "./ProfileSync";
 import { DevScenarioControls } from "./DevScenarioControls";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -87,10 +86,9 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen bg-background">
-      <ProfileSync />
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-sidebar-border bg-sidebar lg:flex">
         <div className="flex h-16 items-center px-5">
-          <Link to="/" aria-label="HandBrake home">
+          <Link to="/" aria-label="Handbrake home">
             <Logo />
           </Link>
         </div>
@@ -126,11 +124,11 @@ export function AppShell() {
           >
             <Menu className="size-5" />
           </button>
-          <Link to="/" className="lg:hidden" aria-label="HandBrake home">
+          <Link to="/" className="lg:hidden" aria-label="Handbrake home">
             <Logo className="[&>span:last-child]:hidden sm:[&>span:last-child]:inline" />
           </Link>
           <h1 className="hidden font-display text-[15px] font-semibold text-bone lg:block">
-            {current?.label ?? "HandBrake"}
+            {current?.label ?? "Handbrake"}
           </h1>
           <div className="ml-auto flex items-center gap-2">
             <NetworkSelect className="hidden sm:flex" />
@@ -151,7 +149,9 @@ export function AppShell() {
         )}
 
         <main className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

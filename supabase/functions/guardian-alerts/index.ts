@@ -1,7 +1,7 @@
 import { adminClient, corsHeaders, json } from "../_shared/http.ts";
 import { APP_URL, emailConfigured, sendEmail, type EmailContent } from "../_shared/email.ts";
-import { configChangeAlert, withdrawalAlert, type Role } from "./messages.ts";
-import { pendingConfigChanges, pendingWithdrawals, vaults } from "./solana.ts";
+import { withdrawalAlert, type Role } from "./messages.ts";
+import { pendingWithdrawals, vaults } from "./solana.ts";
 
 // Idempotent: safe to call from cron and from clients. Each event alerts each recipient once.
 
@@ -16,10 +16,8 @@ Deno.serve(async (req) => {
   if (!emailConfigured()) return json({ error: "email_not_configured" }, 503);
 
   const now = Date.now();
-  const [withdrawals, changes] = await Promise.all([pendingWithdrawals(), pendingConfigChanges()]);
-  const liveWithdrawals = withdrawals.filter((w) => w.unlocksAt > now);
-  const liveChanges = changes.filter((c) => c.effectiveAt > now);
-  const vaultMap = await vaults([...new Set([...liveWithdrawals, ...liveChanges].map((x) => x.vault))]);
+  const liveWithdrawals = (await pendingWithdrawals()).filter((w) => w.unlocksAt > now);
+  const vaultMap = await vaults([...new Set(liveWithdrawals.map((x) => x.vault))]);
 
   const candidates: Candidate[] = [];
   for (const w of liveWithdrawals) {
@@ -29,15 +27,6 @@ Deno.serve(async (req) => {
       eventKey: `wd:${w.address}`,
       wallets: [{ wallet: v.guardian, role: "guardian" }, { wallet: v.owner, role: "owner" }],
       build: (role, appUrl) => withdrawalAlert(w, role, appUrl),
-    });
-  }
-  for (const c of liveChanges) {
-    const v = vaultMap.get(c.vault);
-    if (!v) continue;
-    candidates.push({
-      eventKey: `cfg:${c.address}:${c.proposedAt}`,
-      wallets: [{ wallet: v.guardian, role: "guardian" }, { wallet: v.owner, role: "owner" }],
-      build: (role, appUrl) => configChangeAlert(c, v, role, appUrl),
     });
   }
   if (candidates.length === 0) return json({ checked: 0, sent: 0 });

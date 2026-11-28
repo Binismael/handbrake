@@ -5,7 +5,6 @@ import { Panel } from "@/components/handbrake/Panel";
 import { EmptyState } from "@/components/handbrake/EmptyState";
 import { ConnectWalletState, ProgramUnavailableState } from "@/components/handbrake/VaultGate";
 import { GuardianVaultSection } from "@/components/guardian/GuardianVaultSection";
-import { AlertsPrompt } from "@/components/guardian/AlertsPrompt";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { useGuardianVaults } from "@/hooks/use-vault";
@@ -85,7 +84,6 @@ export default function Guardian() {
           )}
         </div>
         <div className="flex flex-col gap-6">
-          <AlertsPrompt />
           <GuardianGuide />
         </div>
       </div>

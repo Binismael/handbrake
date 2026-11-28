@@ -29,7 +29,7 @@ export function ConnectWalletState({ title }: { title?: string }) {
       <EmptyState
         icon={Wallet}
         title={title ?? "Connect a wallet to continue"}
-        description="HandBrake reads vault state from Solana for the connected wallet."
+        description="Handbrake reads vault state from Solana for the connected wallet."
         action={
           <div className="flex flex-wrap justify-center gap-3">
             <WalletButton className="h-10 px-4" />
@@ -46,7 +46,7 @@ export function ProgramUnavailableState({ reason }: { reason?: string }) {
     <Panel>
       <EmptyState
         icon={RadioTower}
-        title="HandBrake program not deployed"
+        title="Handbrake program not deployed"
         description={`${reason ?? "The on-chain program is not available."} No vault can be read or changed yet. Development data lets you explore every screen.`}
         action={<PreviewButton />}
       />

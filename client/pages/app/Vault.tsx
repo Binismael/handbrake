@@ -13,7 +13,6 @@ import {
 } from "@/components/handbrake/VaultGate";
 import { CreateVaultForm } from "@/components/vault/CreateVaultForm";
 import { VaultConfigPanel } from "@/components/vault/VaultConfigPanel";
-import { VaultLabelInline } from "@/components/vault/VaultLabelInline";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { useNow } from "@/hooks/use-now";
@@ -73,17 +72,14 @@ export default function VaultPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <PageHeader
-          title="Vault"
-          description={
-            vault
-              ? "Your protected vault account and its on-chain configuration."
-              : "A vault holds your SOL behind a withdrawal delay and a separate guardian."
-          }
-        />
-        {vault && <VaultLabelInline address={vault.address} />}
-      </div>
+      <PageHeader
+        title="Vault"
+        description={
+          vault
+            ? "Your protected vault account and its on-chain configuration."
+            : "A vault holds your SOL behind a withdrawal delay and a separate guardian."
+        }
+      />
       {body}
     </div>
   );

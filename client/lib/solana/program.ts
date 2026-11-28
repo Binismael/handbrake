@@ -1,16 +1,15 @@
 import { isAddress } from "@solana/kit";
 import type { ClusterId } from "./network";
+import idl from "./handbrake/idl.json";
 
-const configured = import.meta.env.VITE_HANDBRAKE_PROGRAM_ID as
-  | string
-  | undefined;
+const configured = (import.meta.env.VITE_HANDBRAKE_PROGRAM_ID as string | undefined)?.trim();
 
 /**
- * The deployed HandBrake program ID. Null until VITE_HANDBRAKE_PROGRAM_ID is set
- * to a real deployment. Never hardcode a placeholder here.
+ * The deployed Handbrake program ID. VITE_HANDBRAKE_PROGRAM_ID overrides it; otherwise
+ * the address recorded in the IDL of the devnet deployment is used.
  */
 export const HANDBRAKE_PROGRAM_ID: string | null =
-  configured && isAddress(configured) ? configured : null;
+  configured && isAddress(configured) ? configured : isAddress(idl.address) ? idl.address : null;
 
 /** The cluster the configured program is deployed to. */
 export const HANDBRAKE_CLUSTER: ClusterId = "devnet";

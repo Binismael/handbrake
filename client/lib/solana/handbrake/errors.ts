@@ -5,7 +5,7 @@ const PROGRAM_ERRORS = new Map<number, string>(idl.errors.map((e) => [e.code, e.
 const ANCHOR_ERRORS: Record<number, string> = {
   2001: "This wallet is not the owner of the vault.",
   2006: "This wallet is not the owner of the vault.",
-  3007: "Account does not belong to the HandBrake program.",
+  3007: "Account does not belong to the Handbrake program.",
   3012: "The vault or withdrawal account does not exist.",
 };
 
@@ -36,10 +36,8 @@ export function describeTransactionError(
     if (known) return known.endsWith(".") ? known : `${known}.`;
     if (code === 0 && context.instruction === "create_vault")
       return "This wallet already owns a vault.";
-    if (code === 0 && context.instruction === "propose_config_change")
-      return "A settings change is already pending. Cancel or apply it first.";
     if (code === 1) return "Your wallet does not have enough SOL for this.";
-    return `The HandBrake program rejected the transaction (code ${code}).`;
+    return `The Handbrake program rejected the transaction (code ${code}).`;
   }
   return `The transaction was rejected by the network (${json.slice(0, 80)}).`;
 }

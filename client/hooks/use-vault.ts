@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { notify } from "@/lib/notify";
-import { pokeAlerts } from "@/hooks/use-alerts";
 import {
   getSolBalance,
   isLive,
@@ -91,16 +90,6 @@ export function useActivity(vault: string | undefined) {
   });
 }
 
-export function useConfigChange(vault: string | undefined) {
-  const { adapter, ctx } = useHandbrake();
-  return useQuery({
-    queryKey: ["config-change", adapter.kind, ctx.cluster, vault],
-    queryFn: () => adapter.getConfigChange(ctx, vault!),
-    enabled: adapter.available && !!vault,
-    retry: false,
-  });
-}
-
 export function useVaultRole(vault: Vault | null | undefined): VaultRole {
   const { address } = useWallet();
   const { devMode, devRole } = useHandbrake();
@@ -130,10 +119,8 @@ export function useVaultAction<P>(
       qc.invalidateQueries({ queryKey: ["vault"] });
       qc.invalidateQueries({ queryKey: ["withdrawals"] });
       qc.invalidateQueries({ queryKey: ["activity"] });
-      qc.invalidateQueries({ queryKey: ["config-change"] });
       qc.invalidateQueries({ queryKey: ["wallet-balance"] });
       notify.result(label, result);
-      if (result.source === "chain") pokeAlerts();
     },
     onError: (err: Error) => {
       setPhase("failed");

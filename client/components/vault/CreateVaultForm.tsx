@@ -103,7 +103,7 @@ export function CreateVaultForm() {
         open={confirming}
         onOpenChange={setConfirming}
         title="Create this vault?"
-        description="Check the guardian address carefully. Replacing it later also goes through the withdrawal delay."
+        description="Check the guardian address and delay carefully. Neither can be changed after the vault is created."
         details={[
           { label: "Owner", value: shortAddress(owner) },
           { label: "Guardian", value: shortAddress(g) },

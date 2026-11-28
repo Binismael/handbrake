@@ -33,7 +33,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { to: "/app/guardian", label: "Guardian", icon: Hand, description: "Review and cancel withdrawals for vaults you guard." },
       { to: "/app/activity", label: "Activity", icon: Activity, description: "Deposits, requests, cancellations and executions." },
-      { to: "/app/settings", label: "Settings", icon: Settings2, description: "Vault configuration, guardian replacement and preferences." },
+      { to: "/app/settings", label: "Settings", icon: Settings2, description: "Vault configuration and network." },
     ],
   },
 ];

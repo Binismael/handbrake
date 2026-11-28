@@ -12,7 +12,7 @@ type SignMessageFeature = {
 };
 
 export const SIGN_IN_STATEMENT =
-  "Sign in to HandBrake to sync display preferences. This does not authorize any transaction or move funds.";
+  "Sign in to Handbrake to sync display preferences. This does not authorize any transaction or move funds.";
 
 export function supportsMessageSigning(wallet: Wallet) {
   return SOLANA_SIGN_MESSAGE in wallet.features;

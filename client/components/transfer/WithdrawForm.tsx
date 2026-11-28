@@ -120,7 +120,11 @@ export function WithdrawForm({ overview }: { overview: VaultOverview }) {
       <SummaryRows
         rows={[
           { label: "Guardian", value: shortAddress(vault.guardian) },
-          { label: "Locked after request", value: `${formatSol(overview.lockedLamports + (amount ?? 0n))} SOL`, tone: "text-hold" },
+          {
+            label: "Locked after request",
+            value: `${formatSol(overview.lockedLamports + (amount && !amountError ? amount : 0n))} SOL`,
+            tone: "text-hold",
+          },
         ]}
       />
 

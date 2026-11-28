@@ -168,7 +168,7 @@ function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
               <EmptyState
                 icon={RadioTower}
                 title="Withdrawal data unavailable"
-                description="Pending withdrawals are read from the HandBrake program, which has not been deployed. Nothing is being protected yet."
+                description="Pending withdrawals are read from the Handbrake program, which has not been deployed. Nothing is being protected yet."
               />
             </Panel>
           ) : withdrawals.length === 0 ? (
@@ -271,7 +271,7 @@ function ConnectPrompt({ onPreview }: { onPreview: () => void }) {
             Connect the wallet you want to protect
           </h3>
           <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
-            HandBrake reads your vault, pending withdrawals and guardian from Solana.
+            Handbrake reads your vault, pending withdrawals and guardian from Solana.
             Connect as the owner to manage a vault, or as the guardian to review requests.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">

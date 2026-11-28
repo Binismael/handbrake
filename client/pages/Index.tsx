@@ -67,7 +67,7 @@ function Hero() {
             Pull the brake before a hacker drives off with your SOL.
           </h1>
           <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
-            HandBrake is a protected SOL vault. Every withdrawal waits out an
+            Handbrake is a protected SOL vault. Every withdrawal waits out an
             enforced delay, and a separate guardian wallet can cancel it before
             a single lamport leaves.
           </p>
@@ -303,7 +303,7 @@ function HowSection() {
           label="02 · How it works"
           title="Every withdrawal waits. Every wait has a witness."
         >
-          HandBrake puts an enforced delay between asking for your SOL and
+          Handbrake puts an enforced delay between asking for your SOL and
           receiving it. That window is where a stolen key stops being a stolen
           vault.
         </SectionIntro>
@@ -347,13 +347,13 @@ function HowSection() {
   );
 }
 
-type Perm = "yes" | "no" | "delayed";
+type Perm = "yes" | "no";
 const PERMISSIONS: { action: string; owner: Perm; guardian: Perm }[] = [
   { action: "Deposit SOL", owner: "yes", guardian: "no" },
   { action: "Request a withdrawal", owner: "yes", guardian: "no" },
-  { action: "Cancel a pending withdrawal", owner: "no", guardian: "yes" },
+  { action: "Cancel pending withdrawals, one or all", owner: "no", guardian: "yes" },
   { action: "Execute after the delay", owner: "yes", guardian: "no" },
-  { action: "Replace the guardian", owner: "delayed", guardian: "no" },
+  { action: "Change the guardian or delay", owner: "no", guardian: "no" },
   { action: "Move SOL immediately", owner: "no", guardian: "no" },
 ];
 
@@ -364,10 +364,6 @@ function PermCell({ value }: { value: Perm }) {
         <Check className="size-4" strokeWidth={2.5} />
         <span className="sr-only">Allowed</span>
       </span>
-    );
-  if (value === "delayed")
-    return (
-      <span className="font-mono text-[11.5px] text-hold">After delay</span>
     );
   return (
     <span className="inline-flex text-subtle">
@@ -404,8 +400,8 @@ function GuardianSection() {
                 "Even a compromised guardian cannot take funds. The worst case is a cancelled request.",
               ],
               [
-                "Protected",
-                "Replacing the guardian goes through the same delay, so it cannot be swapped out mid-attack.",
+                "Fixed",
+                "The guardian and delay are set when the vault is created and cannot be changed, so an attacker cannot swap them out mid-attack.",
               ],
             ].map(([k, v]) => (
               <li key={k} className="flex gap-4">
@@ -424,7 +420,7 @@ function GuardianSection() {
           <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
             <MonoLabel>Permissions</MonoLabel>
             <span className="font-mono text-[10.5px] uppercase tracking-label text-subtle">
-              Planned program rules
+              Enforced by the program
             </span>
           </div>
           <table className="w-full text-left">
@@ -472,29 +468,30 @@ const SCENARIO = [
   {
     t: "14:02:19",
     who: "attacker",
-    text: "Requests withdrawal of 48.25 SOL to 9aRw...kL2m",
+    text: "Requests withdrawal of 20.00 SOL to 9aRw...kL2m",
     tag: "pending",
   },
   {
-    t: "14:02:19",
-    who: "program",
-    text: "Request recorded. Unlocks in 24:00:00. Funds stay in vault.",
+    t: "14:02:26",
+    who: "attacker",
+    text: "Splits the rest: 15.00 and 13.25 SOL to two more addresses.",
+    tag: "pending",
   },
   {
-    t: "14:02:31",
-    who: "attacker",
-    text: "Tries to replace the guardian. Change enters the same delay.",
+    t: "14:02:26",
+    who: "program",
+    text: "Three requests recorded. Each unlocks in 24:00:00. Funds stay in vault.",
   },
   {
     t: "14:09:44",
     who: "guardian",
-    text: "Reviews the request and pulls the brake.",
+    text: "Reviews the requests and cancels all three in one transaction.",
     tag: "cancelled",
   },
   {
-    t: "14:09:44",
+    t: "14:09:45",
     who: "program",
-    text: "Withdrawal and guardian change cancelled. 48.25 SOL safe.",
+    text: "All withdrawals cancelled. 48.25 SOL safe.",
   },
 ] as const;
 
@@ -513,7 +510,7 @@ function ScenarioSection() {
           title="What happens when your key leaks."
         >
           The attacker has everything the owner has. It still is not enough.
-          Here is the sequence the HandBrake program is being designed to
+          Here is the sequence the Handbrake program is being designed to
           enforce.
         </SectionIntro>
         <div className="mt-14 overflow-hidden rounded-xl border border-border bg-surface">
@@ -555,14 +552,14 @@ function ScenarioSection() {
   );
 }
 
-const STATUS = [
+const STATUS: { item: string; state: "done" | "progress" | "todo" }[] = [
   { item: "Interface and design system", state: "done" },
   { item: "Wallet connection (Wallet Standard)", state: "done" },
-  { item: "Program integration boundary", state: "done" },
-  { item: "Anchor vault program", state: "progress" },
-  { item: "Owner, attacker, guardian test run", state: "todo" },
+  { item: "Anchor vault program on devnet", state: "done" },
+  { item: "Owner, attacker, guardian test run", state: "done" },
+  { item: "Email alerts for guardians", state: "todo" },
   { item: "Independent security audit", state: "todo" },
-] as const;
+];
 
 function StatusSection() {
   return (
@@ -573,11 +570,11 @@ function StatusSection() {
       <div className="container grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <SectionIntro
           label="05 · Status"
-          title="Built in the open. Not live yet."
+          title="Live on devnet. Not audited."
         >
           Security software should be clear about what it does today. The vault
-          program is still being written, so HandBrake does not protect any
-          funds yet. Nothing in this interface claims otherwise.
+          program runs on Solana devnet with test SOL. It has not been audited,
+          so do not use it with real funds.
         </SectionIntro>
         <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-surface">
           {STATUS.map((s) => (

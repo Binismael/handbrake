@@ -1,22 +1,21 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { WalletProvider } from "@/lib/wallet/WalletProvider";
 import { HandbrakeProvider } from "@/lib/HandbrakeProvider";
-import { SessionProvider } from "@/lib/supabase/SessionProvider";
 import { AppShell } from "@/components/handbrake/AppShell";
-import Index from "./pages/Index";
-import Dashboard from "./pages/app/Dashboard";
-import Settings from "./pages/app/Settings";
-import VaultPage from "./pages/app/Vault";
-import Deposit from "./pages/app/Deposit";
-import Withdraw from "./pages/app/Withdraw";
-import Pending from "./pages/app/Pending";
-import Guardian from "./pages/app/Guardian";
-import Activity from "./pages/app/Activity";
-import NotFound from "./pages/NotFound";
-import VerifyEmail from "./pages/VerifyEmail";
+const Index = lazy(() => import("./pages/Index"));
+const Dashboard = lazy(() => import("./pages/app/Dashboard"));
+const Settings = lazy(() => import("./pages/app/Settings"));
+const VaultPage = lazy(() => import("./pages/app/Vault"));
+const Deposit = lazy(() => import("./pages/app/Deposit"));
+const Withdraw = lazy(() => import("./pages/app/Withdraw"));
+const Pending = lazy(() => import("./pages/app/Pending"));
+const Guardian = lazy(() => import("./pages/app/Guardian"));
+const Activity = lazy(() => import("./pages/app/Activity"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false } },
@@ -25,13 +24,13 @@ const queryClient = new QueryClient({
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <WalletProvider>
-      <SessionProvider>
       <HandbrakeProvider>
         <TooltipProvider>
           <Toaster />
           <BrowserRouter
             future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
           >
+            <Suspense fallback={null}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/app" element={<AppShell />}>
@@ -44,14 +43,13 @@ const App = () => (
                 <Route path="guardian" element={<Guardian />} />
                 <Route path="activity" element={<Activity />} />
               </Route>
-              <Route path="/verify-email" element={<VerifyEmail />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </Suspense>
           </BrowserRouter>
         </TooltipProvider>
       </HandbrakeProvider>
-      </SessionProvider>
     </WalletProvider>
   </QueryClientProvider>
 );

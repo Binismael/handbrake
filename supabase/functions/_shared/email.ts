@@ -17,7 +17,7 @@ export interface EmailContent {
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const FOOTER = `You get these emails because you turned on HandBrake alerts. Manage or turn them off: ${APP_URL}/app/settings`;
+const FOOTER = `You get these emails because you turned on Handbrake alerts. Manage or turn them off: ${APP_URL}/app/settings`;
 
 function renderHtml(c: EmailContent) {
   const p = (text: string) =>
@@ -36,7 +36,7 @@ function renderHtml(c: EmailContent) {
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#f5f3ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <table role="presentation" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;margin:0 auto;background:#ffffff;border-radius:12px;border:1px solid #e4e0da">
 <tr><td style="padding:28px 28px 8px">
-<p style="margin:0 0 20px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e5484d">HandBrake</p>
+<p style="margin:0 0 20px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e5484d">Handbrake</p>
 <h1 style="margin:0 0 16px;font-size:21px;line-height:1.3;color:#1a1917">${escapeHtml(c.heading)}</h1>
 ${c.intro ? p(c.intro) : ""}${rows}${c.note ? p(c.note) : ""}${button}
 </td></tr>

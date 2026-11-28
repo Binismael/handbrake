@@ -8,11 +8,9 @@ export const CLUSTER = Deno.env.get("HANDBRAKE_CLUSTER") ?? "devnet";
 const DISC = {
   vault: [211, 8, 232, 43, 2, 152, 117, 119],
   withdrawal: [10, 45, 211, 182, 129, 235, 90, 82],
-  configChange: [66, 190, 137, 211, 119, 226, 226, 47],
 };
 const WITHDRAWAL_SIZE = 146;
 const WITHDRAWAL_STATUS_OFFSET = 104;
-const CONFIG_CHANGE_SIZE = 97;
 
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   for (let attempt = 0; ; attempt++) {
@@ -65,30 +63,6 @@ export async function pendingWithdrawals(): Promise<PendingWithdrawalInfo[]> {
   return accounts.map(({ pubkey, account }) => {
     const d = b64(account.data[0]);
     return { address: pubkey, vault: pk(d, 8), amount: u64(d, 48), destination: pk(d, 56), unlocksAt: i64s(d, 96) };
-  });
-}
-
-export interface PendingConfigChangeInfo {
-  address: string;
-  vault: string;
-  newGuardian: string;
-  newDelaySeconds: number;
-  proposedAt: number;
-  effectiveAt: number;
-}
-
-export async function pendingConfigChanges(): Promise<PendingConfigChangeInfo[]> {
-  const accounts = await programAccounts(DISC.configChange, CONFIG_CHANGE_SIZE);
-  return accounts.map(({ pubkey, account }) => {
-    const d = b64(account.data[0]);
-    return {
-      address: pubkey,
-      vault: pk(d, 8),
-      newGuardian: pk(d, 40),
-      newDelaySeconds: Number(view(d).getBigInt64(72, true)),
-      proposedAt: i64s(d, 80),
-      effectiveAt: i64s(d, 88),
-    };
   });
 }
 

@@ -21,7 +21,6 @@ import { useWallet } from "@/lib/wallet/wallet-context";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { explorerUrl, shortAddress } from "@/lib/solana";
 import { notify } from "@/lib/notify";
-import { useProfile } from "@/hooks/use-profile";
 import { cn } from "@/lib/utils";
 
 const INSTALL_LINKS = [
@@ -45,7 +44,7 @@ function EmbeddedPreviewNotice() {
       <p className="text-sm text-bone">Your wallet can't reach this embedded preview</p>
       <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
         Browser wallets like Solflare and Phantom only connect to pages opened in their own tab.
-        Open HandBrake in a new tab and connect from there.
+        Open Handbrake in a new tab and connect from there.
       </p>
       <a
         href={window.location.href}
@@ -117,7 +116,7 @@ export function WalletDialog({
             Connect wallet
           </DialogTitle>
           <DialogDescription>
-            Connect the wallet that owns, or guards, a HandBrake vault. HandBrake
+            Connect the wallet that owns, or guards, a Handbrake vault. Handbrake
             never asks for your seed phrase.
           </DialogDescription>
         </DialogHeader>
@@ -159,7 +158,6 @@ export function WalletDialog({
 export function WalletButton({ className }: { className?: string }) {
   const { status, address, wallet, wallets, connect, disconnect } = useWallet();
   const { cluster } = useHandbrake();
-  const { data: profile } = useProfile();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -215,11 +213,6 @@ export function WalletButton({ className }: { className?: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 border-border bg-popover">
         <DropdownMenuLabel className="font-normal">
-          {profile?.display_name && (
-            <span className="mb-1 block text-[14px] font-medium text-bone">
-              {profile.display_name}
-            </span>
-          )}
           <span className="block text-[11px] uppercase tracking-label text-muted-foreground font-mono">
             {wallet?.name}
           </span>

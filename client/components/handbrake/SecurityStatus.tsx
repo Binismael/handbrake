@@ -20,7 +20,7 @@ function getSecurityChecks(
 ): { level: SecurityLevel; checks: SecurityCheck[] } {
   const checks: SecurityCheck[] = [
     {
-      label: "HandBrake program",
+      label: "Handbrake program",
       detail:
         vault?.source === "development"
           ? "Sample data"

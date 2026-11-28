@@ -23,11 +23,11 @@ Deno.serve(async (req) => {
     const { data: channel } = await admin.from("alert_channels").select("email").eq("user_id", user.id).maybeSingle();
     if (!channel) return json({ error: "not_linked" }, 404);
     await sendEmail(channel.email, {
-      subject: "HandBrake test alert",
+      subject: "Handbrake test alert",
       heading: "Your alerts are working",
       intro:
         "This is a test. When a withdrawal or settings change is requested on a vault you own or guard, you'll get an email like this right away, with a link to review it.",
-      button: { text: "Open HandBrake", url: `${APP_URL}/app` },
+      button: { text: "Open Handbrake", url: `${APP_URL}/app` },
     });
     return json({ ok: true });
   }
@@ -60,10 +60,10 @@ Deno.serve(async (req) => {
 
   try {
     await sendEmail(email, {
-      subject: "Confirm your HandBrake alerts",
+      subject: "Confirm your Handbrake alerts",
       heading: "Confirm your email for vault alerts",
       intro:
-        "Someone signed in to HandBrake asked to send withdrawal and settings-change alerts to this address. If that was you, confirm below. The link expires in 1 hour.",
+        "Someone signed in to Handbrake asked to send withdrawal and settings-change alerts to this address. If that was you, confirm below. The link expires in 1 hour.",
       note: "If you didn't ask for this, ignore this email and nothing will be sent to you.",
       // Token in the fragment so it never reaches server logs; the page asks for a click so link scanners can't confirm.
       button: { text: "Confirm email", url: `${APP_URL}/verify-email#token=${token}` },

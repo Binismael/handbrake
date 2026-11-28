@@ -36,20 +36,7 @@ export type ActivityKind =
   | "withdrawal_requested"
   | "withdrawal_cancelled"
   | "withdrawal_executed"
-  | "guardian_set"
-  | "config_change_proposed"
-  | "config_change_cancelled"
-  | "config_changed";
-
-/** A proposed guardian/delay change waiting out the vault's current delay. */
-export interface PendingConfigChange {
-  vault: string;
-  newGuardian: string;
-  newDelaySeconds: number;
-  proposedAt: number;
-  effectiveAt: number;
-  source: DataSource;
-}
+  | "guardian_set";
 
 export interface ActivityItem {
   id: string;

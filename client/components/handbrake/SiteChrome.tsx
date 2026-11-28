@@ -17,7 +17,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
       <div className="container flex h-16 items-center justify-between gap-6">
-        <Link to="/" aria-label="HandBrake home">
+        <Link to="/" aria-label="Handbrake home">
           <Logo />
         </Link>
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
@@ -94,7 +94,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="container flex flex-col gap-2 py-5 font-mono text-[11px] text-subtle sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} HandBrake</span>
+          <span>© {new Date().getFullYear()} Handbrake</span>
           <span>Unaudited. In development. Do not deposit real funds.</span>
         </div>
       </div>
