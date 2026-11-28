@@ -32,6 +32,7 @@ import {
 } from "@/hooks/use-vault";
 import {
   CLUSTERS,
+  RPC_PROXY_PATH,
   HANDBRAKE_CLUSTER,
   HANDBRAKE_PROGRAM_ID,
   effectiveStatus,
@@ -304,7 +305,11 @@ function ProgramIntegrationPanel() {
   const status = getProgramStatus();
   const rows: { label: string; value: string; tone?: "warn" | "dev" | "ok" }[] = [
     { label: "Network", value: CLUSTERS[cluster].label, tone: "ok" },
-    { label: "RPC", value: new URL(CLUSTERS[cluster].rpcUrl).host },
+    {
+      label: "RPC",
+      value:
+        CLUSTERS[cluster].rpcUrl === RPC_PROXY_PATH ? "Private (server proxy)" : new URL(CLUSTERS[cluster].rpcUrl).host,
+    },
     {
       label: "Program ID",
       value: HANDBRAKE_PROGRAM_ID ? shortAddress(HANDBRAKE_PROGRAM_ID) : "Not deployed",

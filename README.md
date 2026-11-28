@@ -191,7 +191,7 @@ flowchart LR
     RPC["Helius RPC"]
     R["Resend<br/>(email)"]
 
-    UI -- "build and simulate tx" --> RPC
+    UI -- "build and simulate tx<br/>(via /api/rpc proxy)" --> RPC
     UI -- "sign" --> W
     W -- "submit" --> RPC
     RPC <--> P
@@ -407,8 +407,9 @@ Open http://localhost:8080. With no configuration the app connects to the deploy
 Create a `.env` file in the project root:
 
 ```bash
-# Optional: a dedicated devnet RPC (Helius, QuickNode…). Defaults to the rate-limited public endpoint.
-VITE_SOLANA_DEVNET_RPC_URL=https://devnet.helius-rpc.com/?api-key=<key>
+# Optional, server-only: a dedicated devnet RPC (Helius, QuickNode…) used by the /api/rpc proxy.
+# Defaults to the rate-limited public endpoint. No VITE_ prefix, so the key never reaches the browser.
+SOLANA_DEVNET_RPC_URL=https://devnet.helius-rpc.com/?api-key=<key>
 
 # Optional: needed for sign-in, preferences, labels and email alerts.
 VITE_SUPABASE_URL=https://<project>.supabase.co
@@ -418,7 +419,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 VITE_HANDBRAKE_PROGRAM_ID=5gSBKHzpVHRLgAHE8pDTjozPhug27RnNyxAbkZmPAz4
 ```
 
-`VITE_` variables are embedded in the browser bundle. Never put secrets in them, and restrict RPC keys to your domain in the provider's dashboard.
+`VITE_` variables are embedded in the browser bundle, so never put secrets in them. The browser sends all devnet RPC traffic to the same-origin `/api/rpc` endpoint ([`api/rpc.ts`](api/rpc.ts)), which adds the private RPC URL on the server. The endpoint only forwards the JSON-RPC methods the app uses, limits `getProgramAccounts` to the Handbrake program, and caps request size. For a local validator, set the public override `VITE_DEVNET_RPC_OVERRIDE=http://127.0.0.1:8899`.
 
 **Edge Function secrets** (set in Supabase under Edge Functions → Secrets):
 
@@ -494,7 +495,7 @@ After changing the program, copy `anchor/target/idl/handbrake.json` to both `anc
 
 ### Frontend (Vercel)
 
-`vercel.json` configures the build (`pnpm run build:client` → `dist/spa`), client-side routing and security headers. Import the repository in Vercel, add the environment variables above, and deploy. Every push to `main` redeploys.
+`vercel.json` configures the build (`pnpm run build:client` → `dist/spa`), client-side routing and security headers. `api/rpc.ts` deploys as a Vercel Function. Import the repository in Vercel, add the environment variables above (`SOLANA_DEVNET_RPC_URL` as a server variable), and deploy. Every push to `main` redeploys.
 
 ### Edge Functions (Supabase)
 

@@ -18,12 +18,15 @@ export interface Cluster {
 
 const env = import.meta.env;
 
+// Same-origin proxy; the private RPC URL (with its API key) only exists on the server.
+export const RPC_PROXY_PATH = "/api/rpc";
+
 export const CLUSTERS: Record<ClusterId, Cluster> = {
   devnet: {
     id: "devnet",
     label: "Devnet",
     chain: "solana:devnet",
-    rpcUrl: env.VITE_SOLANA_DEVNET_RPC_URL || "https://api.devnet.solana.com",
+    rpcUrl: env.VITE_DEVNET_RPC_OVERRIDE || RPC_PROXY_PATH,
     explorerParam: "?cluster=devnet",
   },
   testnet: {
@@ -66,7 +69,8 @@ function withRateLimitRetry(transport: RpcTransport): RpcTransport {
 }
 
 function createRpc(url: string) {
-  return createSolanaRpcFromTransport(withRateLimitRetry(createDefaultRpcTransport({ url })));
+  const absolute = new URL(url, globalThis.location?.origin).href;
+  return createSolanaRpcFromTransport(withRateLimitRetry(createDefaultRpcTransport({ url: absolute })));
 }
 
 const rpcCache = new Map<ClusterId, ReturnType<typeof createRpc>>();

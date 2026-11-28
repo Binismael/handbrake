@@ -2,7 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_HANDBRAKE_PROGRAM_ID?: string;
-  readonly VITE_SOLANA_DEVNET_RPC_URL?: string;
+  /** Public override only (e.g. a local validator). Never put a keyed RPC URL in a VITE_ variable. */
+  readonly VITE_DEVNET_RPC_OVERRIDE?: string;
   readonly VITE_SOLANA_TESTNET_RPC_URL?: string;
   readonly VITE_SOLANA_MAINNET_RPC_URL?: string;
 }

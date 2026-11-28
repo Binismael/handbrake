@@ -58,7 +58,7 @@ describe.skipIf(!RPC || !PROGRAM_ID)("on-chain adapter against local validator",
   }
 
   beforeAll(async () => {
-    vi.stubEnv("VITE_SOLANA_DEVNET_RPC_URL", RPC!);
+    vi.stubEnv("VITE_DEVNET_RPC_OVERRIDE", RPC!);
     vi.stubEnv("VITE_HANDBRAKE_PROGRAM_ID", PROGRAM_ID!);
     vi.resetModules();
     ({ onchainAdapter: adapter } = await import("../onchain-adapter"));
