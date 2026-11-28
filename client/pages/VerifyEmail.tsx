@@ -25,7 +25,7 @@ export default function VerifyEmail() {
 
   let icon = <MailCheck className="size-6 text-brake" />;
   let title = "Confirm email alerts";
-  let text = "Confirm to get an email whenever a withdrawal or settings change is requested on your vaults.";
+  let text = "Confirm to get an email whenever a withdrawal is requested on your vaults.";
   if (!token) {
     icon = <TriangleAlert className="size-6 text-hold" />;
     title = "This link is incomplete";

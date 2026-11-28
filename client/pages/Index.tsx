@@ -557,7 +557,7 @@ const STATUS: { item: string; state: "done" | "progress" | "todo" }[] = [
   { item: "Wallet connection (Wallet Standard)", state: "done" },
   { item: "Anchor vault program on devnet", state: "done" },
   { item: "Owner, attacker, guardian test run", state: "done" },
-  { item: "Email alerts for guardians", state: "todo" },
+  { item: "Email alerts for guardians", state: "done" },
   { item: "Independent security audit", state: "todo" },
 ];
 

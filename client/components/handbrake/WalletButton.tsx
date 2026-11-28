@@ -21,6 +21,7 @@ import { useWallet } from "@/lib/wallet/wallet-context";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { explorerUrl, shortAddress } from "@/lib/solana";
 import { notify } from "@/lib/notify";
+import { useProfile } from "@/hooks/use-profile";
 import { cn } from "@/lib/utils";
 
 const INSTALL_LINKS = [
@@ -158,6 +159,7 @@ export function WalletDialog({
 export function WalletButton({ className }: { className?: string }) {
   const { status, address, wallet, wallets, connect, disconnect } = useWallet();
   const { cluster } = useHandbrake();
+  const { data: profile } = useProfile();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -213,6 +215,11 @@ export function WalletButton({ className }: { className?: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 border-border bg-popover">
         <DropdownMenuLabel className="font-normal">
+          {profile?.display_name && (
+            <span className="mb-1 block text-[14px] font-medium text-bone">
+              {profile.display_name}
+            </span>
+          )}
           <span className="block text-[11px] uppercase tracking-label text-muted-foreground font-mono">
             {wallet?.name}
           </span>

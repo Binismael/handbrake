@@ -5,6 +5,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { WalletProvider } from "@/lib/wallet/WalletProvider";
 import { HandbrakeProvider } from "@/lib/HandbrakeProvider";
+import { SessionProvider } from "@/lib/supabase/SessionProvider";
 import { AppShell } from "@/components/handbrake/AppShell";
 const Index = lazy(() => import("./pages/Index"));
 const Dashboard = lazy(() => import("./pages/app/Dashboard"));
@@ -16,6 +17,7 @@ const Pending = lazy(() => import("./pages/app/Pending"));
 const Guardian = lazy(() => import("./pages/app/Guardian"));
 const Activity = lazy(() => import("./pages/app/Activity"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false } },
@@ -24,6 +26,7 @@ const queryClient = new QueryClient({
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <WalletProvider>
+      <SessionProvider>
       <HandbrakeProvider>
         <TooltipProvider>
           <Toaster />
@@ -43,6 +46,7 @@ const App = () => (
                 <Route path="guardian" element={<Guardian />} />
                 <Route path="activity" element={<Activity />} />
               </Route>
+              <Route path="/verify-email" element={<VerifyEmail />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
@@ -50,6 +54,7 @@ const App = () => (
           </BrowserRouter>
         </TooltipProvider>
       </HandbrakeProvider>
+      </SessionProvider>
     </WalletProvider>
   </QueryClientProvider>
 );

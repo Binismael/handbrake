@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useHandbrake } from "@/lib/handbrake-context";
 import { notify } from "@/lib/notify";
+import { pokeAlerts } from "@/hooks/use-alerts";
 import {
   getSolBalance,
   isLive,
@@ -121,6 +122,7 @@ export function useVaultAction<P>(
       qc.invalidateQueries({ queryKey: ["activity"] });
       qc.invalidateQueries({ queryKey: ["wallet-balance"] });
       notify.result(label, result);
+      if (result.source === "chain") pokeAlerts();
     },
     onError: (err: Error) => {
       setPhase("failed");

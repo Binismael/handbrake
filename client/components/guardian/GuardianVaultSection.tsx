@@ -6,11 +6,16 @@ import { PendingWithdrawalCard } from "@/components/handbrake/PendingWithdrawalC
 import { MonoLabel } from "@/components/handbrake/Label";
 import { FeeBalanceNotice } from "@/components/handbrake/FeeBalanceNotice";
 import { usePendingWithdrawals } from "@/hooks/use-vault";
+import { useVaultLabels } from "@/hooks/use-profile";
+import { useHandbrake } from "@/lib/handbrake-context";
 import { describeDelay, effectiveStatus, formatSol, shortAddress, SIGN_ONLY_LAMPORTS, type Vault } from "@/lib/solana";
 import { CancelAllBar } from "./CancelAllBar";
 
 export function GuardianVaultSection({ vault, now }: { vault: Vault; now: number }) {
+  const { cluster } = useHandbrake();
   const withdrawals = usePendingWithdrawals(vault.address);
+  const labels = useVaultLabels();
+  const label = labels.data?.find((l) => l.vault_address === vault.address && l.cluster === cluster)?.label;
   const awaiting = (withdrawals.data ?? []).filter((w) => effectiveStatus(w, now) === "pending");
 
   return (
@@ -19,7 +24,7 @@ export function GuardianVaultSection({ vault, now }: { vault: Vault; now: number
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h3 className="truncate font-display text-[17px] font-semibold text-bone">
-              Vault {shortAddress(vault.address)}
+              {label ?? `Vault ${shortAddress(vault.address)}`}
             </h3>
             {vault.source === "development" && <DevDataBadge />}
           </div>

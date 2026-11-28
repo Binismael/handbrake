@@ -20,7 +20,7 @@ export function AlertsCard() {
           className="py-6"
           icon={Lock}
           title="Sign in to get alerts"
-          description="Get an email the moment a withdrawal or settings change is requested on a vault you own or guard."
+          description="Get an email the moment a withdrawal is requested on a vault you own or guard."
         />
       </Panel>
     );
@@ -64,7 +64,7 @@ function SignedInAlerts() {
             </span>
             <p className="text-[13.5px] leading-relaxed text-muted-foreground">
               A guardian can only stop withdrawals they know about. Add your email to hear about every
-              withdrawal or settings change as soon as it's requested, as owner or guardian.
+              withdrawal as soon as it's requested, as owner or guardian.
             </p>
           </div>
         )}
@@ -95,7 +95,7 @@ function LinkedChannel({ channel, onChangeEmail }: { channel: AlertChannel; onCh
       <div className="flex flex-col divide-y divide-border rounded-lg border border-border">
         {(
           [
-            ["notify_as_guardian", "Vaults I guard", "Withdrawals and settings changes you can cancel."],
+            ["notify_as_guardian", "Vaults I guard", "Withdrawals you can cancel before they unlock."],
             ["notify_as_owner", "Vaults I own", "Know immediately if someone uses your key."],
           ] as const
         ).map(([key, title, hint]) => (
