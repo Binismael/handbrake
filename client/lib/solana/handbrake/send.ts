@@ -87,18 +87,20 @@ async function confirm(
 ) {
   const rpc = getRpc(ctx.cluster);
   const deadline = Date.now() + CONFIRM_TIMEOUT_MS;
-  while (Date.now() < deadline) {
+  for (let poll = 1; Date.now() < deadline; poll++) {
+    await new Promise((r) => setTimeout(r, POLL_MS));
     const { value } = await rpc.getSignatureStatuses([toSignature(sig)]).send();
     const status = value[0];
     if (status?.err) {
       throw new ProgramError(describeTransactionError(status.err, { instruction: instructionName }));
     }
     if (status?.confirmationStatus === "confirmed" || status?.confirmationStatus === "finalized") return;
-    const height = await rpc.getBlockHeight({ commitment: "confirmed" }).send();
-    if (height > lastValidBlockHeight) {
-      throw new Error("The transaction expired before it was confirmed. Nothing was changed; try again.");
+    if (poll % 5 === 0) {
+      const height = await rpc.getBlockHeight({ commitment: "confirmed" }).send();
+      if (height > lastValidBlockHeight) {
+        throw new Error("The transaction expired before it was confirmed. Nothing was changed; try again.");
+      }
     }
-    await new Promise((r) => setTimeout(r, POLL_MS));
   }
   throw new Error(`Confirmation is taking longer than expected. Check signature ${sig} in the explorer.`);
 }

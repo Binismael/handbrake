@@ -1,4 +1,10 @@
-import { createSolanaRpc } from "@solana/kit";
+import {
+  createDefaultRpcTransport,
+  createSolanaRpcFromTransport,
+  isSolanaError,
+  SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR,
+  type RpcTransport,
+} from "@solana/kit";
 
 export type ClusterId = "devnet" | "testnet" | "mainnet-beta";
 
@@ -41,12 +47,34 @@ export const CLUSTERS: Record<ClusterId, Cluster> = {
 export const SELECTABLE_CLUSTERS: ClusterId[] = ["devnet", "testnet"];
 export const DEFAULT_CLUSTER: ClusterId = "devnet";
 
-const rpcCache = new Map<ClusterId, ReturnType<typeof createSolanaRpc>>();
+const RATE_LIMIT_RETRIES = 5;
+
+/** Public RPC endpoints rate-limit aggressively; back off on 429 instead of failing. */
+function withRateLimitRetry(transport: RpcTransport): RpcTransport {
+  return (async (config) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await transport(config);
+      } catch (err) {
+        const limited =
+          isSolanaError(err, SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR) && err.context.statusCode === 429;
+        if (!limited || attempt >= RATE_LIMIT_RETRIES || config.signal?.aborted) throw err;
+        await new Promise((r) => setTimeout(r, 500 * 2 ** attempt + Math.random() * 250));
+      }
+    }
+  }) as RpcTransport;
+}
+
+function createRpc(url: string) {
+  return createSolanaRpcFromTransport(withRateLimitRetry(createDefaultRpcTransport({ url })));
+}
+
+const rpcCache = new Map<ClusterId, ReturnType<typeof createRpc>>();
 
 export function getRpc(cluster: ClusterId) {
   let rpc = rpcCache.get(cluster);
   if (!rpc) {
-    rpc = createSolanaRpc(CLUSTERS[cluster].rpcUrl);
+    rpc = createRpc(CLUSTERS[cluster].rpcUrl);
     rpcCache.set(cluster, rpc);
   }
   return rpc;
