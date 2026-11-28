@@ -22,7 +22,7 @@ export function describeTransactionError(
   context: { instruction?: string } = {},
 ): string {
   const json = JSON.stringify(err, (_k, v) => (typeof v === "bigint" ? Number(v) : v));
-  if (json.includes("AccountNotFound"))
+  if (json.includes("AccountNotFound") || json.includes("InvalidAccountForFee"))
     return "Your wallet has no SOL on this network to pay fees. Fund it with devnet SOL and try again.";
   if (json.includes("InsufficientFundsForFee"))
     return "Your wallet does not have enough SOL to pay the network fee.";
@@ -39,5 +39,5 @@ export function describeTransactionError(
     if (code === 1) return "Your wallet does not have enough SOL for this.";
     return `The HandBrake program rejected the transaction (code ${code}).`;
   }
-  return "The transaction was rejected by the network.";
+  return `The transaction was rejected by the network (${json.slice(0, 80)}).`;
 }
