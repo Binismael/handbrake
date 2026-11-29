@@ -112,3 +112,12 @@
     background-size: 56px 56px;
   }
 }
+
+@keyframes tour-pulse {
+  0% {
+    box-shadow: 0 0 0 0 hsl(var(--brake) / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 12px hsl(var(--brake) / 0);
+  }
+}

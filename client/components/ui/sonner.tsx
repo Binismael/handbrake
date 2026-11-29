@@ -5,7 +5,9 @@ type ToasterProps = React.ComponentProps<typeof Sonner>;
 const Toaster = ({ ...props }: ToasterProps) => (
   <Sonner
     theme="dark"
-    position="bottom-right"
+    position="top-right"
+    offset={{ top: 76, right: 24 }}
+    mobileOffset={{ top: 72 }}
     className="toaster group"
     toastOptions={{
       classNames: {

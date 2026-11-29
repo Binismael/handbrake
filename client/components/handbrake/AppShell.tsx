@@ -13,6 +13,11 @@ import { DevModeToggle } from "./DevModeToggle";
 import { MonoLabel } from "./Label";
 import { DevScenarioControls } from "./DevScenarioControls";
 import { ProfileSync } from "./ProfileSync";
+import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
+import { SetupGuide } from "@/components/onboarding/SetupGuide";
+import { Spotlight } from "@/components/onboarding/Spotlight";
+import { WelcomeDialog } from "@/components/onboarding/WelcomeDialog";
+import { GuideButton } from "@/components/onboarding/GuideButton";
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -52,9 +57,10 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SidebarFooter() {
+function SidebarFooter({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col gap-3">
+      <GuideButton onClick={onNavigate} />
       <DevModeToggle />
       <p className="px-1 font-mono text-[10.5px] leading-relaxed text-subtle">
         {HANDBRAKE_PROGRAM_ID ? (
@@ -76,6 +82,17 @@ function SidebarFooter() {
 }
 
 export function AppShell() {
+  return (
+    <OnboardingProvider>
+      <AppLayout />
+      <SetupGuide />
+      <Spotlight />
+      <WelcomeDialog />
+    </OnboardingProvider>
+  );
+}
+
+function AppLayout() {
   const { pathname } = useLocation();
   const { devMode } = useHandbrake();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -112,7 +129,7 @@ export function AppShell() {
             <SidebarNav onNavigate={() => setMobileOpen(false)} />
           </div>
           <div className="p-3">
-            <SidebarFooter />
+            <SidebarFooter onNavigate={() => setMobileOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>
@@ -134,7 +151,9 @@ export function AppShell() {
           </h1>
           <div className="ml-auto flex items-center gap-2">
             <NetworkSelect className="hidden sm:flex" />
-            <WalletButton />
+            <div data-tour="wallet">
+              <WalletButton />
+            </div>
           </div>
         </header>
 

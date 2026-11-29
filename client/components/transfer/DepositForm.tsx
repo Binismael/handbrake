@@ -85,7 +85,11 @@ export function DepositForm({ overview }: { overview: VaultOverview }) {
         ) : (
           <p className="text-[13px] text-muted-foreground">Deposits are available in the vault immediately.</p>
         )}
-        <Button disabled={!amount || !!error || deposit.isPending} onClick={() => setConfirming(true)}>
+        <Button
+          disabled={!amount || !!error || deposit.isPending}
+          onClick={() => setConfirming(true)}
+          data-tour="deposit-submit"
+        >
           {deposit.isPending ? <Loader2 className="animate-spin" /> : <ArrowDownToLine />}
           Review deposit
         </Button>

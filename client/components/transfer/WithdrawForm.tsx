@@ -136,7 +136,7 @@ export function WithdrawForm({ overview }: { overview: VaultOverview }) {
         ) : (
           <p className="text-[13px] text-muted-foreground">Nothing leaves the vault until the delay ends.</p>
         )}
-        <Button disabled={!canSubmit} onClick={() => setConfirming(true)}>
+        <Button disabled={!canSubmit} onClick={() => setConfirming(true)} data-tour="withdraw-submit">
           {request.isPending ? <Loader2 className="animate-spin" /> : <ArrowUpFromLine />}
           Review request
         </Button>

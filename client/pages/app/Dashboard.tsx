@@ -225,9 +225,19 @@ function VaultDashboard({ adapterAvailable }: { adapterAvailable: boolean }) {
   );
 }
 
-function Stat({ label, value, children }: { label: string; value?: string; children?: React.ReactNode }) {
+function Stat({
+  label,
+  value,
+  children,
+  tour,
+}: {
+  label: string;
+  value?: string;
+  children?: React.ReactNode;
+  tour?: string;
+}) {
   return (
-    <div className="flex flex-col gap-1.5 bg-surface px-4 py-3.5">
+    <div className="flex flex-col gap-1.5 bg-surface px-4 py-3.5" data-tour={tour}>
       <MonoLabel className="text-[10.5px]">{label}</MonoLabel>
       {children ?? <span className="font-mono text-[15px] text-bone">{value}</span>}
     </div>
@@ -239,7 +249,7 @@ function WalletBalanceStat() {
   const { cluster } = useHandbrake();
   const balance = useWalletBalance();
   return (
-    <Stat label="Wallet · unprotected">
+    <Stat label="Wallet · unprotected" tour="wallet-balance">
       {!address ? (
         <span className="font-mono text-[15px] text-subtle">Not connected</span>
       ) : balance.isLoading ? (

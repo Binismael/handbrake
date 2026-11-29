@@ -35,12 +35,12 @@ export function useOwnerVault() {
   });
 }
 
-export function useGuardianVaults() {
+export function useGuardianVaults({ enabled = true }: { enabled?: boolean } = {}) {
   const { adapter, ctx } = useHandbrake();
   return useQuery({
     queryKey: ["vault", "guardian", adapter.kind, ctx.cluster, ctx.wallet],
     queryFn: () => adapter.getVaultsForGuardian(ctx),
-    enabled: adapter.available && (!!ctx.wallet || adapter.kind === "development"),
+    enabled: enabled && adapter.available && (!!ctx.wallet || adapter.kind === "development"),
     retry: false,
   });
 }

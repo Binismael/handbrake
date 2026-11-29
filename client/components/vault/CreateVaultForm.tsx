@@ -64,7 +64,7 @@ export function CreateVaultForm() {
           </p>
         </div>
 
-        <fieldset className="flex flex-col gap-3">
+        <fieldset className="flex flex-col gap-3" data-tour="delay-picker">
           <legend className="mb-3 text-[13px] text-muted-foreground">Withdrawal delay</legend>
           <DelayPicker value={delay} onChange={setDelay} />
           <p className="text-[12.5px] leading-relaxed text-subtle">
@@ -92,7 +92,7 @@ export function CreateVaultForm() {
               )}
             </p>
           )}
-          <Button type="submit" disabled={!canSubmit}>
+          <Button type="submit" disabled={!canSubmit} data-tour="create-vault">
             {create.isPending ? <Loader2 className="animate-spin" /> : <ShieldPlus />}
             Create vault
           </Button>

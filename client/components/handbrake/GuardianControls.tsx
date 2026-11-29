@@ -21,6 +21,7 @@ export function GuardianControls({
         size="sm"
         onClick={() => setOpen(true)}
         disabled={pending}
+        data-tour="guardian-cancel"
       >
         <Hand />
         Pull the brake
