@@ -339,9 +339,9 @@ handbrake/
 
 | | Role |
 |---|---|
-| **Maryam** | Team lead, product manager and frontend developer |
+| **Maryam** ([@t3ch-tink3r](https://github.com/t3ch-tink3r)) | Team lead, product manager and frontend developer |
 | **BinIsmael** ([@Binismael](https://github.com/Binismael)) | Full stack developer |
-| **Jones** | Solana blockchain developer |
+| **Jones** ([@believerhub](https://github.com/believerhub)) | Solana blockchain developer |
 | **Christian** ([@OperaAxe](https://github.com/OperaAxe)) | QA engineer |
 
 <br>
