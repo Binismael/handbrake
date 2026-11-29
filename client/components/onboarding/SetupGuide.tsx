@@ -15,31 +15,24 @@ import { ProgressRing } from "./ProgressRing";
 import { SetupGuideStep } from "./SetupGuideStep";
 import { STEPS, type StepId } from "./steps";
 
-export function SetupGuide() {
-  const { hidden, tour, panelOpen, setPanelOpen, completedCount, total, allDone } = useOnboarding();
-  if (hidden || tour) return null;
-
+export function GuideLauncher() {
+  const { setPanelOpen, completedCount, total, allDone } = useOnboarding();
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
-      {panelOpen && <GuidePanel onMinimize={() => setPanelOpen(false)} />}
-      {!panelOpen && (
-        <button
-          onClick={() => setPanelOpen(true)}
-          aria-expanded={panelOpen}
-          className="flex h-11 items-center gap-2.5 rounded-full border border-border bg-surface/95 pl-3 pr-4 text-[13px] font-medium text-bone shadow-[0_12px_32px_-8px_rgba(0,0,0,0.7)] backdrop-blur-md transition-colors hover:border-bone/20 hover:bg-graphite"
-        >
-          <ProgressRing value={completedCount} total={total} />
-          {allDone ? "You're protected" : "Setup guide"}
-          <span className="font-mono text-[11.5px] text-subtle tabular">
-            {completedCount}/{total}
-          </span>
-        </button>
-      )}
-    </div>
+    <button
+      onClick={() => setPanelOpen(true)}
+      aria-expanded={false}
+      className="flex h-11 items-center gap-2.5 rounded-full border border-border bg-surface/95 pl-3 pr-4 text-[13px] font-medium text-bone shadow-[0_12px_32px_-8px_rgba(0,0,0,0.7)] backdrop-blur-md transition-colors hover:border-bone/20 hover:bg-graphite"
+    >
+      <ProgressRing value={completedCount} total={total} />
+      {allDone ? "You're protected" : "Setup guide"}
+      <span className="font-mono text-[11.5px] text-subtle tabular">
+        {completedCount}/{total}
+      </span>
+    </button>
   );
 }
 
-function GuidePanel({ onMinimize }: { onMinimize: () => void }) {
+export function GuidePanel({ onMinimize }: { onMinimize: () => void }) {
   const { done, current, completedCount, total, allDone, previewMode, startTour, hideGuide, resetProgress } =
     useOnboarding();
   const { setDevMode } = useHandbrake();
@@ -58,7 +51,7 @@ function GuidePanel({ onMinimize }: { onMinimize: () => void }) {
   return (
     <section
       aria-label="Setup guide"
-      className="flex max-h-[calc(100dvh-2rem)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface/95 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop-blur-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 sm:max-h-[calc(100dvh-3rem)]"
+      className="flex max-h-[calc(100dvh-6rem)] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-surface/95 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] backdrop-blur-md motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 sm:max-h-[calc(100dvh-7rem)]"
     >
       <header className="border-b border-border px-4 pb-4 pt-3.5">
         <div className="flex items-center justify-between">

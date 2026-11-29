@@ -294,8 +294,13 @@ The app reads its settings from environment variables. Create a `.env` file in t
 | `VITE_DEVNET_RPC_OVERRIDE` | No | A public RPC the browser calls directly, such as a local validator at `http://127.0.0.1:8899`. Never put a keyed URL here. |
 | `VITE_SUPABASE_URL` | No | Enables the optional profiles, labels and alerts. |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | No | Publishable Supabase key for the same. |
+| `ASSISTANT_ENABLED` | No | Set to `true` to show the Ask Handbrake help assistant. Anything else hides it. |
+| `GEMINI_API_KEY` | With the assistant | Server only. Google AI Studio key used by `/api/assistant`. The assistant stays hidden without it. |
+| `ASSISTANT_MODEL` | No | Gemini model ID. Defaults to `gemini-3.8-flash`. |
 
 Anything starting with `VITE_` is built into the public JavaScript, so it must never hold a secret. The RPC proxy in [`api/rpc.ts`](api/rpc.ts) runs as a Vercel Function. It forwards only the RPC methods the app uses, limits program scans to the Handbrake program, and caps request size.
+
+**Ask Handbrake** ([`api/assistant.ts`](api/assistant.ts)) is an optional help chat on the app pages. It answers only from a fixed fact sheet about Handbrake, cannot see wallets or transactions, and cannot sign or send anything. Questions are capped at 500 characters and replies at 200 words, and each IP gets 6 questions a minute and 50 a day. Text that looks like a seed phrase or private key is blocked in the browser and again on the server, so it is never sent to the AI provider. If the assistant is switched off or its provider fails, the button disappears and the rest of the app is unaffected. Set a monthly spend limit on the Google AI account as the hard cost ceiling.
 
 <br>
 
@@ -311,6 +316,7 @@ handbrake/
 │   └── lib/solana/          Program client, wallet connection, RPC
 ├── supabase/functions/      Optional off chain services
 ├── api/rpc.ts               RPC proxy (Vercel Function) that keeps the RPC key server side
+├── api/assistant.ts         Ask Handbrake help assistant (Vercel Function)
 ├── server/                  Express server for local development
 └── docs/readme/             Images used in this README
 ```
@@ -333,7 +339,7 @@ handbrake/
 | | Role |
 |---|---|
 | **Maryam** | Team lead, product manager and frontend developer |
-| **BinIsmael** ([@Binismael]((https://github.com/Binismael))| Full stack developer |
+| **BinIsmael** ([@Binismael](https://github.com/Binismael)) | Full stack developer |
 | **Christian** ([@OperaAxe](https://github.com/OperaAxe)) | QA engineer |
 
 <br>

@@ -14,7 +14,7 @@ import { MonoLabel } from "./Label";
 import { DevScenarioControls } from "./DevScenarioControls";
 import { ProfileSync } from "./ProfileSync";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
-import { SetupGuide } from "@/components/onboarding/SetupGuide";
+import { FloatingDock } from "./FloatingDock";
 import { Spotlight } from "@/components/onboarding/Spotlight";
 import { WelcomeDialog } from "@/components/onboarding/WelcomeDialog";
 import { GuideButton } from "@/components/onboarding/GuideButton";
@@ -85,7 +85,7 @@ export function AppShell() {
   return (
     <OnboardingProvider>
       <AppLayout />
-      <SetupGuide />
+      <FloatingDock />
       <Spotlight />
       <WelcomeDialog />
     </OnboardingProvider>
