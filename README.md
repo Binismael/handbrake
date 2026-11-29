@@ -6,7 +6,7 @@
   <a href="https://handbrake26.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live%20app-handbrake26.vercel.app-2FD48A?style=flat-square&labelColor=0F1013"></a>
   <a href="https://explorer.solana.com/address/5gSBKHzpVHRLgAHE8pDTjozPhug27RnNyxAbkZmPAz4?cluster=devnet"><img alt="Solana devnet" src="https://img.shields.io/badge/solana-devnet-2FD48A?style=flat-square&labelColor=0F1013"></a>
   <img alt="Anchor" src="https://img.shields.io/badge/anchor-1.2-F2F0EC?style=flat-square&labelColor=0F1013">
-  <img alt="Program tests" src="https://img.shields.io/badge/program%20tests-11-E9A23B?style=flat-square&labelColor=0F1013">
+  <img alt="Program tests" src="https://img.shields.io/badge/program%20tests-11%20passing-2FD48A?style=flat-square&labelColor=0F1013">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-8B8E96?style=flat-square&labelColor=0F1013">
 </p>
 
@@ -324,7 +324,8 @@ handbrake/
 3. **Rolling limits**, so small everyday withdrawals can skip the wait while large ones cannot.
 4. **SPL token vaults** for USDC and other tokens.
 5. **A trading bot SDK**, so bots hold only the right to request, never to withdraw instantly.
-6. **An independent audit** before any mainnet release.
+6. **AI guardian assistant.** Reads each pending withdrawal and flags warning signs to the guardian, like a brand new destination, an unusually large amount, or one theft split into many small requests. It only advises. It holds no keys and can never cancel or approve anything.
+7. **An independent audit** before any mainnet release.
 
 <br>
 
@@ -333,7 +334,7 @@ handbrake/
 | | Role |
 |---|---|
 | **Maryam** | Team lead, product manager and frontend developer |
-| **BinIsmael** ([@Binismael]((https://github.com/Binismael))| Full stack developer |
+| **BinIsmael** ([@Binismael](https://github.com/Binismael)) | Full stack developer |
 | **Christian** ([@OperaAxe](https://github.com/OperaAxe)) | QA engineer |
 
 <br>
