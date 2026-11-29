@@ -4,6 +4,9 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm run build:client",
   "outputDirectory": "dist/spa",
+  "functions": {
+    "api/assistant.ts": { "includeFiles": "README.md" }
+  },
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
   "headers": [
     {
