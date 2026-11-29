@@ -1,0 +1,19 @@
+/* Handbrake brand tokens. Tailwind v4: paste into app/globals.css after @import "tailwindcss". */
+@theme {
+  --color-obsidian: #0F1013;   /* page background */
+  --color-graphite: #1C1D22;   /* cards, panels */
+  --color-line: #2A2C33;       /* borders, dividers */
+  --color-bone: #F2F0EC;       /* main text */
+  --color-muted: #8B8E96;      /* secondary text, executed state */
+  --color-brake: #2FD48A;      /* protected, cancelled, primary button */
+  --color-amber: #E9A23B;      /* pending withdrawal */
+  --color-danger: #E5534B;     /* errors only */
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 14px;
+}
+
+body { background: var(--color-obsidian); color: var(--color-bone); font-family: var(--font-sans); }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
