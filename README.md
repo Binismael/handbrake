@@ -335,6 +335,7 @@ handbrake/
 |---|---|
 | **Maryam** | Team lead, product manager and frontend developer |
 | **BinIsmael** ([@Binismael](https://github.com/Binismael)) | Full stack developer |
+| **Jones** | Solana blockchain developer |
 | **Christian** ([@OperaAxe](https://github.com/OperaAxe)) | QA engineer |
 
 <br>
