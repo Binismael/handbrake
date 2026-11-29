@@ -296,7 +296,7 @@ The app reads its settings from environment variables. Create a `.env` file in t
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | No | Publishable Supabase key for the same. |
 | `ASSISTANT_ENABLED` | No | Set to `true` to show the Ask Handbrake help assistant. Anything else hides it. |
 | `GEMINI_API_KEY` | With the assistant | Server only. Google AI Studio key used by `/api/assistant`. The assistant stays hidden without it. |
-| `ASSISTANT_MODEL` | No | Gemini model ID. Defaults to `gemini-3.8-flash`. |
+| `ASSISTANT_MODEL` | No | Gemini model ID. Defaults to `gemini-3.5-flash-lite` (fast and low cost). |
 
 Anything starting with `VITE_` is built into the public JavaScript, so it must never hold a secret. The RPC proxy in [`api/rpc.ts`](api/rpc.ts) runs as a Vercel Function. It forwards only the RPC methods the app uses, limits program scans to the Handbrake program, and caps request size.
 
