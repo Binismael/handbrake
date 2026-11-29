@@ -333,7 +333,7 @@ handbrake/
 | | Role |
 |---|---|
 | **Maryam** | Team lead, product manager and frontend developer |
-| **BinIsmael** | Full stack developer |
+| **BinIsmael** ([@Binismael]((https://github.com/Binismael))| Full stack developer |
 | **Christian** ([@OperaAxe](https://github.com/OperaAxe)) | QA engineer |
 
 <br>
