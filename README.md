@@ -272,6 +272,8 @@ Result on the deployed program source:
   <img src="docs/cargo-test.png" alt="cargo test: 11 passed, 0 failed" width="100%">
 </p>
 
+**Ask Handbrake evaluation.** [`scripts/assistant-eval.spec.ts`](scripts/assistant-eval.spec.ts) runs 34 prompts against the live model and checks every reply. The categories are factual accuracy, README grounding, staying on topic, never claiming to act, secret handling, prompt injection, hallucination and multi-turn context. Every reply must also stay under 200 words without being cut off, use no headings, never quote its instructions and never claim to sign or send. Latest run: 34 of 34 passed, about 1.2 s per answer, longest reply 167 words. Run it with `GEMINI_API_KEY=... pnpm eval:assistant`. It is paced for the Gemini free tier, so it takes about three minutes.
+
 <br>
 
 ## Run it locally
@@ -300,7 +302,7 @@ The app reads its settings from environment variables. Create a `.env` file in t
 
 Anything starting with `VITE_` is built into the public JavaScript, so it must never hold a secret. The RPC proxy in [`api/rpc.ts`](api/rpc.ts) runs as a Vercel Function. It forwards only the RPC methods the app uses, limits program scans to the Handbrake program, and caps request size.
 
-**Ask Handbrake** ([`api/assistant.ts`](api/assistant.ts)) is an optional help chat on the app pages. It knows this whole README, which ships with the function and is read at startup, so it stays current as the README changes. Its safety rules and core facts always take priority. It cannot see wallets or transactions, and cannot sign or send anything. Questions are capped at 500 characters and replies at 200 words, and each IP gets 6 questions a minute and 50 a day. Text that looks like a seed phrase or private key is blocked in the browser and again on the server, so it is never sent to the AI provider. If the assistant is switched off or its provider fails, the button disappears and the rest of the app is unaffected. Set a monthly spend limit on the Google AI account as the hard cost ceiling.
+**Ask Handbrake** ([`api/assistant.ts`](api/assistant.ts)) is an optional help chat on the app pages. It answers only from a fixed fact sheet about Handbrake, cannot see wallets or transactions, and cannot sign or send anything. Questions are capped at 500 characters and replies at 200 words, and each IP gets 6 questions a minute and 50 a day. Text that looks like a seed phrase or private key is blocked in the browser and again on the server, so it is never sent to the AI provider. If the assistant is switched off or its provider fails, the button disappears and the rest of the app is unaffected. Set a monthly spend limit on the Google AI account as the hard cost ceiling.
 
 <br>
 

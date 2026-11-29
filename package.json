@@ -10,7 +10,8 @@
     "start": "node dist/server/node-build.mjs",
     "test": "vitest --run",
     "format.fix": "prettier --write .",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "eval:assistant": "RUN_ASSISTANT_EVAL=1 vitest --run assistant-eval"
   },
   "dependencies": {
     "@solana/kit": "^8.6.0",

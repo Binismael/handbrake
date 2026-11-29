@@ -78,6 +78,13 @@ export function useAssistantChat() {
             local: true,
             tone: "error",
           });
+        } else if (res.status === 503) {
+          add({
+            role: "assistant",
+            content: "Ask Handbrake is busy right now. Please try again in a few seconds.",
+            local: true,
+            tone: "error",
+          });
         } else {
           throw new Error(String(res.status));
         }
